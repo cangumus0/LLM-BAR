@@ -2,7 +2,7 @@
 
 A tiny Windows tray app that shows how much of your AI coding tools' usage limits is left — Claude, Codex, Gemini (via agy), the Claude/GPT quota in agy, and Grok Build — in one place, next to the clock.
 
-[Türkçe](#türkçe) · [Credits](#credits--thanks)
+[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 <p>
   <img src="docs/card.png" alt="LLM-BAR card with usage bars, reset countdowns and pace" width="300"/>
@@ -32,6 +32,10 @@ LLM-BAR asks each tool's **own command-line tool** for its usage, in a hidden co
 | Grok Build (formerly Cursor) | `grok usage --json`, falling back to `grok agent stdio` → `_x.ai/billing` |
 
 Tools that are not installed are switched off and locked in Settings. The only network requests the app itself makes are to the public status pages (`status.claude.com`, `status.openai.com`, `status.cursor.com`), and they can be turned off.
+
+## Install
+
+Download `LLM-BAR-<version>-windows-x64.zip` from [Releases](https://github.com/cangumus0/LLM-BAR/releases), unzip it anywhere and run `ai-limit.exe`. Turn on **Start with Windows** in Settings if you like. The executables are not code-signed yet, so Windows SmartScreen may ask for confirmation on first launch.
 
 ## Build
 
@@ -67,22 +71,3 @@ No code was copied from CodexBar or Win-CodexBar; see [THIRD_PARTY_NOTICES.md](T
 
 [MIT](LICENSE)
 
----
-
-## Türkçe
-
-Claude, Codex, Gemini (agy üzerinden), agy'deki Claude/GPT kotası ve Grok Build'in kalan kullanım limitlerini saatin yanında tek yerde gösteren küçük bir Windows uygulaması.
-
-- **Simge:** en düşük kalan yüzde; eşiklerini kendin belirlediğin yeşil / sarı / kırmızı renk.
-- **Kart** (sol tık ya da `Ctrl+Shift+U`): her araç için 5 saatlik ve haftalık pencereler, çubuklar, sıfırlanmaya kalan süre, modele özel ek limitler.
-- **Tempo:** pencerede geçen süreye göre kullanımın kaç puan hızlı ya da yavaş gittiği.
-- **Servis durumu:** Claude, OpenAI ya da Cursor arıza bildirirse kartta uyarı.
-- **Ayarlar** aynı kenarlıksız pencerede, sekmeli: simgenin baktığı limit, kartta görünen pencereler, renk eşikleri, araçlar, otomatik yenileme, Windows açılınca başlat, kısayol, dil.
-- **18 dil**, varsayılan olarak Windows'un dili.
-- **`limit` komutu:** `limit` tablo, `limit --json` JSON verir.
-
-Limitler her aracın **kendi komut satırı aracıyla**, görünmez bir konsolda okunur. **Model çağırmaz, token harcamaz, giriş bilgilerine dokunmaz.** Kurulu olmayan araçlar ayarlarda kapalı ve kilitlidir.
-
-Derlemek için: `cargo build --release` (Windows, Rust stable MSVC).
-
-Teşekkürler: [CodexBar](https://github.com/steipete/CodexBar) (Peter Steinberger, MIT) ve [Win-CodexBar](https://github.com/nesszer/Win-CodexBar) (MIT) bu projenin ilham ve kaynak noktasıdır; logolar [simple-icons](https://github.com/simple-icons/simple-icons) (CC0: Claude, OpenAI) ve [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT: Gemini, Antigravity, Grok).

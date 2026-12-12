@@ -114,7 +114,7 @@ pub struct Uygulama {
     onizleme: Option<((u8, u8), Vec<egui::TextureHandle>)>,
     gorunur: bool,
     odak_alindi: bool,
-    gizlendi: Instant,
+    gizlendi: Option<Instant>,
     son_konum: Option<(i32, i32, i32)>,
     cikiyor: bool,
     /// --kart / --ayarlar ile açılışta gösterilecek görünüm
@@ -294,15 +294,28 @@ impl Uygulama {
                 Some(ctx.load_texture(format!("logo{l:?}"), img, egui::TextureOptions::LINEAR))
             })
             .collect();
-        let ilk = Icon::from_rgba(simge::ciz(None, [120, 120, 120], font.as_ref()), simge::BOY, simge::BOY).ok();
-        let mut b = TrayIconBuilder::new()
-            .with_tooltip(t("ipucu.yukleniyor"))
-            .with_menu(Box::new(m))
-            .with_menu_on_left_click(false);
-        if let Some(i) = ilk {
-            b = b.with_icon(i);
+        // Windows açılışında Explorer bildirim alanı hazır olmayabilir; 20 kez dene
+        let ilk_px = simge::ciz(None, [120, 120, 120], font.as_ref());
+        let mut tepsi = None;
+        for deneme in 0..20 {
+            if deneme > 0 {
+                std::thread::sleep(Duration::from_millis(500));
+            }
+            let mut b = TrayIconBuilder::new()
+                .with_tooltip(t("ipucu.yukleniyor"))
+                .with_menu(Box::new(m.clone()))
+                .with_menu_on_left_click(false);
+            if let Ok(i) = Icon::from_rgba(ilk_px.clone(), simge::BOY, simge::BOY) {
+                b = b.with_icon(i);
+            }
+            if let Ok(kurulan) = b.build() {
+                tepsi = Some(kurulan);
+                break;
+            }
         }
-        let tepsi = b.build().expect("tepsi simgesi oluşturulamadı");
+        let Some(tepsi) = tepsi else {
+            std::process::exit(1);
+        };
 
         let kisayol = GlobalHotKeyManager::new().ok().map(|m| (m, HotKey::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyU)));
 
@@ -345,7 +358,8 @@ impl Uygulama {
             onizleme: None,
             gorunur: false,
             odak_alindi: false,
-            gizlendi: Instant::now() - Duration::from_secs(10),
+            // Windows açılışında Instant alt taşmasını önlemek için None başlar
+            gizlendi: None,
             son_konum: None,
             cikiyor: false,
             baslangic,
@@ -478,14 +492,14 @@ impl Uygulama {
         }
         ctx.send_viewport_cmd(ViewportCommand::Visible(false));
         self.gorunur = false;
-        self.gizlendi = Instant::now();
+        self.gizlendi = Some(Instant::now());
         self.karta_don();
     }
 
     fn ac_kapa(&mut self, ctx: &egui::Context) {
         if self.gorunur {
             self.gizle(ctx);
-        } else if self.gizlendi.elapsed() > Duration::from_millis(400) {
+        } else if self.gizlendi.is_none_or(|an| an.elapsed() > Duration::from_millis(400)) {
             // simgeye tıklamak kartı önce odak kaybıyla kapatır; o tıklama "kapat" sayılır
             self.goster(ctx, Gorunum::Kart);
         }
