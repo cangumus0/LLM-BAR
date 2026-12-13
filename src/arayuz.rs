@@ -139,6 +139,11 @@ pub fn calistir(baslangic: Option<&str>) {
             .with_resizable(false)
             .with_taskbar(false)
             .with_window_level(egui::WindowLevel::AlwaysOnTop)
+            // eframe ilk kareden sonra pencereyi her durumda gösteriyor (with_visible(false) olsa da);
+            // ekranın dışında ve odaksız doğsun ki açılışta hiçbir şey yanıp sönmesin. Kart açılırken
+            // konumla() onu sağ alta taşır.
+            .with_position([-32000.0, -32000.0])
+            .with_active(false)
             .with_visible(false),
         ..Default::default()
     };
