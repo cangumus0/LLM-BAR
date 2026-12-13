@@ -2,11 +2,11 @@
 
 تطبيق صغير في شريط النظام لنظام Windows يعرض المتبقي من حدود استخدام أدوات البرمجة بالذكاء الاصطناعي لديك — Claude وCodex وGemini (عبر agy) وحصة Claude/GPT في agy وGrok Build — في مكان واحد بجانب الساعة.
 
-[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[English](../../README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 <p>
-  <img src="docs/card.png" alt="بطاقة LLM-BAR مع أشرطة الاستخدام والعد التنازلي لإعادة التعيين والوتيرة" width="300"/>
-  <img src="docs/settings-language.png" alt="الإعدادات، قائمة اللغات" width="300"/>
+  <img src="../card.png" alt="بطاقة LLM-BAR مع أشرطة الاستخدام والعد التنازلي لإعادة التعيين والوتيرة" width="300"/>
+  <img src="../settings-language.png" alt="الإعدادات، قائمة اللغات" width="300"/>
 </p>
 
 ## الميزات
@@ -65,8 +65,8 @@ cargo test
 - **[Lobe Icons](https://github.com/lobehub/lobe-icons)** (MIT) — شعارات Gemini وAntigravity وGrok.
 - مبني باستخدام [egui / eframe](https://github.com/emilk/egui) و[tray-icon](https://github.com/tauri-apps/tray-icon) و[global-hotkey](https://github.com/tauri-apps/global-hotkey) و[resvg](https://github.com/linebender/resvg) و[ureq](https://github.com/algesten/ureq).
 
-لم يُنسخ أي كود من CodexBar أو Win-CodexBar؛ راجع [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) للاطلاع على تراخيص الأصول المضمّنة. أسماء المنتجات والشعارات هي علامات تجارية مملوكة لأصحابها، وتُستخدم فقط للتعريف بكل خدمة.
+لم يُنسخ أي كود من CodexBar أو Win-CodexBar؛ راجع [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) للاطلاع على تراخيص الأصول المضمّنة. أسماء المنتجات والشعارات هي علامات تجارية مملوكة لأصحابها، وتُستخدم فقط للتعريف بكل خدمة.
 
 ## الترخيص
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

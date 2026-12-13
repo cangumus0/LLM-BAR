@@ -2,11 +2,11 @@
 
 Claude、Codex、Gemini（agy 経由）、agy 内の Claude/GPT クォータ、Grok Build など、AI コーディングツールの残り使用上限を時計の横でまとめて確認できる軽量な Windows トレイアプリです。
 
-[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[English](../../README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 <p>
-  <img src="docs/card.png" alt="使用量バー、リセットまでのカウントダウン、ペースを表示する LLM-BAR カード" width="300"/>
-  <img src="docs/settings-language.png" alt="設定、言語一覧" width="300"/>
+  <img src="../card.png" alt="使用量バー、リセットまでのカウントダウン、ペースを表示する LLM-BAR カード" width="300"/>
+  <img src="../settings-language.png" alt="設定、言語一覧" width="300"/>
 </p>
 
 ## 機能
@@ -65,8 +65,8 @@ LLM-BAR は以下のプロジェクトの知見と成果の上に成り立って
 - **[Lobe Icons](https://github.com/lobehub/lobe-icons)** (MIT) — Gemini、Antigravity、Grok のロゴ。
 - [egui / eframe](https://github.com/emilk/egui)、[tray-icon](https://github.com/tauri-apps/tray-icon)、[global-hotkey](https://github.com/tauri-apps/global-hotkey)、[resvg](https://github.com/linebender/resvg)、[ureq](https://github.com/algesten/ureq) で構築されています。
 
-CodexBar および Win-CodexBar のコードは一切コピーしていません。同梱アセットのライセンスについては [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。製品名およびロゴは各所有者の商標であり、各サービスの識別のみを目的として使用しています。
+CodexBar および Win-CodexBar のコードは一切コピーしていません。同梱アセットのライセンスについては [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) を参照してください。製品名およびロゴは各所有者の商標であり、各サービスの識別のみを目的として使用しています。
 
 ## ライセンス
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

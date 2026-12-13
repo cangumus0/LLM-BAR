@@ -2,11 +2,11 @@
 
 Claude, Codex, Gemini(agy 경유), agy 내 Claude/GPT 할당량, Grok Build 등 AI 코딩 도구의 남은 사용량 한도를 시계 옆 한곳에서 보여주는 가벼운 Windows 트레이 앱입니다.
 
-[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[English](../../README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 <p>
-  <img src="docs/card.png" alt="사용량 바, 초기화 카운트다운, 페이스가 표시된 LLM-BAR 카드" width="300"/>
-  <img src="docs/settings-language.png" alt="설정, 언어 목록" width="300"/>
+  <img src="../card.png" alt="사용량 바, 초기화 카운트다운, 페이스가 표시된 LLM-BAR 카드" width="300"/>
+  <img src="../settings-language.png" alt="설정, 언어 목록" width="300"/>
 </p>
 
 ## 기능
@@ -65,8 +65,8 @@ LLM-BAR는 다음 프로젝트들의 토대 위에서 만들어졌습니다:
 - **[Lobe Icons](https://github.com/lobehub/lobe-icons)** (MIT) — Gemini, Antigravity 및 Grok 로고.
 - [egui / eframe](https://github.com/emilk/egui), [tray-icon](https://github.com/tauri-apps/tray-icon), [global-hotkey](https://github.com/tauri-apps/global-hotkey), [resvg](https://github.com/linebender/resvg), [ureq](https://github.com/algesten/ureq)로 제작되었습니다.
 
-CodexBar나 Win-CodexBar의 코드는 복사하지 않았습니다. 포함된 에셋의 라이선스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하세요. 제품 이름과 로고는 각 소유자의 상표이며 각 서비스를 식별하는 용도로만 사용됩니다.
+CodexBar나 Win-CodexBar의 코드는 복사하지 않았습니다. 포함된 에셋의 라이선스는 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)를 참고하세요. 제품 이름과 로고는 각 소유자의 상표이며 각 서비스를 식별하는 용도로만 사용됩니다.
 
 ## 라이선스
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

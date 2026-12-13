@@ -2,11 +2,11 @@
 
 一款小巧的 Windows 系统托盘应用，在时钟旁一站式显示你的 AI 编程工具还剩多少使用额度——支持 Claude、Codex、Gemini（通过 agy）、agy 中的 Claude/GPT 额度以及 Grok Build。
 
-[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[English](../../README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 <p>
-  <img src="docs/card.png" alt="显示用量进度条、重置倒计时与消耗节奏的 LLM-BAR 卡片" width="300"/>
-  <img src="docs/settings-language.png" alt="设置，语言列表" width="300"/>
+  <img src="../card.png" alt="显示用量进度条、重置倒计时与消耗节奏的 LLM-BAR 卡片" width="300"/>
+  <img src="../settings-language.png" alt="设置，语言列表" width="300"/>
 </p>
 
 ## 功能特性
@@ -65,8 +65,8 @@ LLM-BAR 站在以下项目的肩膀上：
 - **[Lobe Icons](https://github.com/lobehub/lobe-icons)** (MIT) — Gemini、Antigravity 和 Grok 图标。
 - 基于 [egui / eframe](https://github.com/emilk/egui)、[tray-icon](https://github.com/tauri-apps/tray-icon)、[global-hotkey](https://github.com/tauri-apps/global-hotkey)、[resvg](https://github.com/linebender/resvg) 和 [ureq](https://github.com/algesten/ureq) 构建。
 
-未从 CodexBar 或 Win-CodexBar 复制任何代码；随附资源的许可信息见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。产品名称与图标均为各自所有者的商标，仅用于标识对应服务。
+未从 CodexBar 或 Win-CodexBar 复制任何代码；随附资源的许可信息见 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。产品名称与图标均为各自所有者的商标，仅用于标识对应服务。
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

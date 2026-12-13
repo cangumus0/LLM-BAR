@@ -2,11 +2,11 @@
 
 Eine schlanke Windows-App für den Infobereich, die zeigt, wie viel von den Nutzungslimits deiner KI-Programmiertools übrig ist — Claude, Codex, Gemini (über agy), das Claude/GPT-Kontingent in agy und Grok Build — an einem Ort, direkt neben der Uhr.
 
-[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[English](../../README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 <p>
-  <img src="docs/card.png" alt="LLM-BAR-Karte mit Nutzungsbalken, Reset-Countdowns und Tempo" width="300"/>
-  <img src="docs/settings-language.png" alt="Einstellungen, Sprachliste" width="300"/>
+  <img src="../card.png" alt="LLM-BAR-Karte mit Nutzungsbalken, Reset-Countdowns und Tempo" width="300"/>
+  <img src="../settings-language.png" alt="Einstellungen, Sprachliste" width="300"/>
 </p>
 
 ## Funktionen
@@ -65,8 +65,8 @@ LLM-BAR baut auf den Ideen dieser Projekte auf:
 - **[Lobe Icons](https://github.com/lobehub/lobe-icons)** (MIT) — Logos von Gemini, Antigravity und Grok.
 - Entwickelt mit [egui / eframe](https://github.com/emilk/egui), [tray-icon](https://github.com/tauri-apps/tray-icon), [global-hotkey](https://github.com/tauri-apps/global-hotkey), [resvg](https://github.com/linebender/resvg) und [ureq](https://github.com/algesten/ureq).
 
-Es wurde kein Code aus CodexBar oder Win-CodexBar kopiert; die Lizenzen der mitgelieferten Assets findest du in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Produktnamen und Logos sind Marken ihrer jeweiligen Eigentümer und dienen ausschließlich zur Kennzeichnung der jeweiligen Dienste.
+Es wurde kein Code aus CodexBar oder Win-CodexBar kopiert; die Lizenzen der mitgelieferten Assets findest du in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Produktnamen und Logos sind Marken ihrer jeweiligen Eigentümer und dienen ausschließlich zur Kennzeichnung der jeweiligen Dienste.
 
 ## Lizenz
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

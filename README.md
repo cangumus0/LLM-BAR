@@ -2,11 +2,11 @@
 
 A tiny Windows tray app that shows how much of your AI coding tools' usage limits is left — Claude, Codex, Gemini (via agy), the Claude/GPT quota in agy, and Grok Build — in one place, next to the clock.
 
-[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[English](README.md) · [English (UK)](docs/readme/README.en-GB.md) · [English (AU)](docs/readme/README.en-AU.md) · [Türkçe](docs/readme/README.tr.md) · [Español (España)](docs/readme/README.es-ES.md) · [Español (Latinoamérica)](docs/readme/README.es-419.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Português (Portugal)](docs/readme/README.pt-PT.md) · [Deutsch](docs/readme/README.de.md) · [Français](docs/readme/README.fr.md) · [Italiano](docs/readme/README.it.md) · [Русский](docs/readme/README.ru.md) · [Azərbaycanca](docs/readme/README.az.md) · [العربية](docs/readme/README.ar.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [简体中文](docs/readme/README.zh-Hans.md) · [繁體中文](docs/readme/README.zh-Hant.md)
 
 <p>
   <img src="docs/card.png" alt="LLM-BAR card with usage bars, reset countdowns and pace" width="300"/>
-  <img src="docs/settings-language.png" alt="Settings, language list" width="300"/>
+  <img src="docs/settings-language.png" alt="Settings, General tab with language and shortcut" width="300"/>
 </p>
 
 ## Features

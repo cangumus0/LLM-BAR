@@ -2,11 +2,11 @@
 
 Une petite application Windows dans la zone de notification qui affiche ce qu'il reste de vos limites d'utilisation pour vos outils de développement IA — Claude, Codex, Gemini (via agy), le quota Claude/GPT dans agy et Grok Build — au même endroit, à côté de l'horloge.
 
-[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[English](../../README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 <p>
-  <img src="docs/card.png" alt="Carte LLM-BAR avec barres d'utilisation, comptes à rebours de réinitialisation et rythme" width="300"/>
-  <img src="docs/settings-language.png" alt="Paramètres, liste des langues" width="300"/>
+  <img src="../card.png" alt="Carte LLM-BAR avec barres d'utilisation, comptes à rebours de réinitialisation et rythme" width="300"/>
+  <img src="../settings-language.png" alt="Paramètres, liste des langues" width="300"/>
 </p>
 
 ## Fonctionnalités
@@ -65,8 +65,8 @@ LLM-BAR s'appuie sur le travail de ces projets :
 - **[Lobe Icons](https://github.com/lobehub/lobe-icons)** (MIT) — logos Gemini, Antigravity et Grok.
 - Construit avec [egui / eframe](https://github.com/emilk/egui), [tray-icon](https://github.com/tauri-apps/tray-icon), [global-hotkey](https://github.com/tauri-apps/global-hotkey), [resvg](https://github.com/linebender/resvg) et [ureq](https://github.com/algesten/ureq).
 
-Aucun code n'a été copié depuis CodexBar ou Win-CodexBar ; consultez [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) pour les licences des ressources incluses. Les noms de produits et logos sont des marques déposées de leurs propriétaires respectifs et ne sont utilisés que pour identifier chaque service.
+Aucun code n'a été copié depuis CodexBar ou Win-CodexBar ; consultez [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) pour les licences des ressources incluses. Les noms de produits et logos sont des marques déposées de leurs propriétaires respectifs et ne sont utilisés que pour identifier chaque service.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

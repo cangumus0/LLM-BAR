@@ -2,11 +2,11 @@
 
 Süni intellekt kodlaşdırma alətlərinizin — Claude, Codex, Gemini (agy vasitəsilə), agy daxilindəki Claude/GPT kvotasının və Grok Build-in — istifadə limitlərindən nə qədər qaldığını saatın yanında, bir yerdə göstərən kiçik Windows trey tətbiqi.
 
-[English](README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[English](../../README.md) · [English (UK)](README.en-GB.md) · [English (AU)](README.en-AU.md) · [Türkçe](README.tr.md) · [Español (España)](README.es-ES.md) · [Español (Latinoamérica)](README.es-419.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Русский](README.ru.md) · [Azərbaycanca](README.az.md) · [العربية](README.ar.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 <p>
-  <img src="docs/card.png" alt="İstifadə zolaqları, sıfırlanma geri sayımları və templə LLM-BAR kartı" width="300"/>
-  <img src="docs/settings-language.png" alt="Ayarlar, dil siyahısı" width="300"/>
+  <img src="../card.png" alt="İstifadə zolaqları, sıfırlanma geri sayımları və templə LLM-BAR kartı" width="300"/>
+  <img src="../settings-language.png" alt="Ayarlar, dil siyahısı" width="300"/>
 </p>
 
 ## İmkanlar
@@ -65,8 +65,8 @@ LLM-BAR bu layihələrin çiyinləri üzərində qurulub:
 - **[Lobe Icons](https://github.com/lobehub/lobe-icons)** (MIT) — Gemini, Antigravity və Grok loqoları.
 - [egui / eframe](https://github.com/emilk/egui), [tray-icon](https://github.com/tauri-apps/tray-icon), [global-hotkey](https://github.com/tauri-apps/global-hotkey), [resvg](https://github.com/linebender/resvg) və [ureq](https://github.com/algesten/ureq) ilə qurulub.
 
-CodexBar və ya Win-CodexBar-dan heç bir kod kopyalanmayıb; daxil edilmiş resursların lisenziyaları üçün [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) faylına baxın. Məhsul adları və loqolar müvafiq sahiblərinin əmtəə nişanlarıdır və yalnız xidmətləri tanıtmaq məqsədilə istifadə olunur.
+CodexBar və ya Win-CodexBar-dan heç bir kod kopyalanmayıb; daxil edilmiş resursların lisenziyaları üçün [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) faylına baxın. Məhsul adları və loqolar müvafiq sahiblərinin əmtəə nişanlarıdır və yalnız xidmətləri tanıtmaq məqsədilə istifadə olunur.
 
 ## Lisenziya
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)
