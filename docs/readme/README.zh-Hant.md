@@ -53,7 +53,7 @@ cargo test
 
 ## 狀態
 
-個人專案，僅支援 Windows。Grok Build 支援係依據 CodexBar 文件中記載的 CLI 輸出格式實作，尚未在實際帳號上測試。土耳其語以外的翻譯皆為機器翻譯（Gemini），歡迎協助指正。阿拉伯語以由右至左排版，且字形連寫正確。
+個人專案，僅支援 Windows。Grok Build 支援係依據 CodexBar 文件中記載的 CLI 輸出格式實作，尚未在實際帳號上測試。土耳其語以外的翻譯皆為機器翻譯（Gemini），歡迎協助指正。
 
 ## 致謝
 

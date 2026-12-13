@@ -53,7 +53,7 @@ cargo test
 
 ## Estado
 
-Proyecto personal, solo para Windows. La compatibilidad con Grok Build sigue el formato de salida de CLI documentado por CodexBar y todavía no se ha probado con una cuenta real. Las traducciones distintas del turco se realizaron por traducción automática (Gemini); cualquier corrección es bienvenida. El árabe se muestra de derecha a izquierda, con las letras moldeadas correctamente.
+Proyecto personal, solo para Windows. La compatibilidad con Grok Build sigue el formato de salida de CLI documentado por CodexBar y todavía no se ha probado con una cuenta real. Las traducciones distintas del turco se realizaron por traducción automática (Gemini); cualquier corrección es bienvenida.
 
 ## Créditos y agradecimientos
 

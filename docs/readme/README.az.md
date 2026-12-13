@@ -53,7 +53,7 @@ cargo test
 
 ## Status
 
-Şəxsi layihədir, yalnız Windows üçündür. Grok Build dəstəyi CodexBar tərəfindən sənədləşdirilən CLI çıxış formatına əsaslanır və hələ canlı hesabla sınaqdan keçirilməyib. Türkcədən başqa tərcümələr maşın tərcüməsi (Gemini) ilə hazırlanıb; düzəlişlər məmnuniyyətlə qəbul olunur. Ərəb mətni sağdan sola düzülür və hərflər düzgün birləşdirilir.
+Şəxsi layihədir, yalnız Windows üçündür. Grok Build dəstəyi CodexBar tərəfindən sənədləşdirilən CLI çıxış formatına əsaslanır və hələ canlı hesabla sınaqdan keçirilməyib. Türkcədən başqa tərcümələr maşın tərcüməsi (Gemini) ilə hazırlanıb; düzəlişlər məmnuniyyətlə qəbul olunur.
 
 ## Təşəkkürlər
 
