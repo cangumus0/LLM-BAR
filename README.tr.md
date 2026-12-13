@@ -53,7 +53,7 @@ cargo test
 
 ## Durum
 
-Kişisel proje, yalnızca Windows içindir. Grok Build desteği CodexBar tarafından belgelenen CLI çıktı biçimini izler ve henüz canlı bir hesapla test edilmemiştir. Türkçe dışındaki çeviriler makine çevirisidir (Gemini); düzeltmeler memnuniyetle karşılanır. Arapça harfler doğru şekillendirilir ancak egui henüz tam çift yönlü (bidi) metin desteğine sahip olmadığı için soldan sağa dizilir.
+Kişisel proje, yalnızca Windows içindir. Grok Build desteği CodexBar tarafından belgelenen CLI çıktı biçimini izler ve henüz canlı bir hesapla test edilmemiştir. Türkçe dışındaki çeviriler makine çevirisidir (Gemini); düzeltmeler memnuniyetle karşılanır. Arapça, doğru harf şekillendirmesiyle sağdan sola dizilir.
 
 ## Katkılar ve teşekkürler
 

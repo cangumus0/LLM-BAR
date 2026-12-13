@@ -53,7 +53,7 @@ cargo test
 
 ## Estado
 
-Proyecto personal, solo para Windows. El soporte para Grok Build sigue el formato de salida de CLI documentado por CodexBar y todavía no se ha probado con una cuenta activa. Las traducciones distintas del turco fueron traducidas automáticamente (Gemini); cualquier corrección es bienvenida. El árabe se renderiza con las formas correctas, pero se dispone de izquierda a derecha porque egui todavía no cuenta con soporte bidi completo.
+Proyecto personal, solo para Windows. El soporte para Grok Build sigue el formato de salida de CLI documentado por CodexBar y todavía no se ha probado con una cuenta activa. Las traducciones distintas del turco fueron traducidas automáticamente (Gemini); cualquier corrección es bienvenida. El árabe se dispone de derecha a izquierda, con las formas de letra correctas.
 
 ## Créditos y agradecimientos
 

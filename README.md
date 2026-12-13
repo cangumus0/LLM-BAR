@@ -53,7 +53,7 @@ cargo test
 
 ## Status
 
-Personal project, Windows only. Grok Build support follows the CLI output format documented by CodexBar and has not been tested against a live account yet. Translations other than Turkish were machine-translated (Gemini); corrections are welcome. Arabic is shaped correctly but laid out left-to-right, because egui has no full bidi support yet.
+Personal project, Windows only. Grok Build support follows the CLI output format documented by CodexBar and has not been tested against a live account yet. Translations other than Turkish were machine-translated (Gemini); corrections are welcome. Arabic is laid out right-to-left, with correct letter shaping.
 
 ## Credits & thanks
 

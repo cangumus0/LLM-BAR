@@ -53,7 +53,7 @@ cargo test
 
 ## Statut
 
-Projet personnel, Windows uniquement. La prise en charge de Grok Build suit le format de sortie CLI documenté par CodexBar et n'a pas encore été testée avec un compte réel. Les traductions autres que le turc ont été générées automatiquement (Gemini) ; les corrections sont les bienvenues. L'arabe est correctement formé mais affiché de gauche à droite, car egui ne prend pas encore pleinement en charge le texte bidirectionnel (bidi).
+Projet personnel, Windows uniquement. La prise en charge de Grok Build suit le format de sortie CLI documenté par CodexBar et n'a pas encore été testée avec un compte réel. Les traductions autres que le turc ont été générées automatiquement (Gemini) ; les corrections sont les bienvenues. L'arabe est affiché de droite à gauche, avec une mise en forme correcte des lettres.
 
 ## Crédits et remerciements
 
