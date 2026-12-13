@@ -9,7 +9,7 @@ use eframe::egui::{
     self, Align, Align2, Color32, CursorIcon, FontFamily, FontId, Frame, Key, Layout, Margin, Rect, Response,
     RichText, Sense, Stroke, StrokeKind, Vec2, ViewportCommand,
 };
-use global_hotkey::hotkey::{Code, HotKey, Modifiers};
+use global_hotkey::hotkey::HotKey;
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 use std::collections::BTreeMap;
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -108,8 +108,13 @@ pub struct Uygulama {
     olay_rx: mpsc::Receiver<Olay>,
     tepsi: TrayIcon,
     menu: MenuOgeleri,
-    kisayol: Option<(GlobalHotKeyManager, HotKey)>,
-    kisayol_kayitli: bool,
+    kisayol: Option<GlobalHotKeyManager>,
+    /// Şu an Windows'a kayıtlı kısayol
+    kayitli: Option<HotKey>,
+    /// Ayarlarda yeni kısayol bekleniyor (bu sırada eski kısayol kayıttan çıkarılır)
+    tus_yakala: bool,
+    /// Son yakalama denemesinin sorunu (kullanımda / geçersiz)
+    kisayol_hata: Option<String>,
     font: Option<FontVec>,
     simge_anahtar: String,
     yazi_anahtar: String,
@@ -335,7 +340,7 @@ impl Uygulama {
             std::process::exit(1);
         };
 
-        let kisayol = GlobalHotKeyManager::new().ok().map(|m| (m, HotKey::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyU)));
+        let kisayol = GlobalHotKeyManager::new().ok();
 
         let paylasilan = Arc::new(Mutex::new(ayar.clone()));
         let sorunlar = Arc::new(Mutex::new(BTreeMap::new()));
@@ -371,7 +376,9 @@ impl Uygulama {
             tepsi,
             menu,
             kisayol,
-            kisayol_kayitli: false,
+            kayitli: None,
+            tus_yakala: false,
+            kisayol_hata: None,
             font,
             simge_anahtar: String::new(),
             yazi_anahtar: String::new(),
@@ -400,15 +407,19 @@ impl Uygulama {
         let _ = self.is_tx.send(self.istek_no);
     }
 
+    /// Kaydedilmiş ayara göre kısayolu Windows'a kaydeder; tuş değiştiyse eskisini bırakır.
+    /// Ayarlarda yeni kısayol beklenirken hiçbiri kayıtlı tutulmaz.
     fn kisayolu_uygula(&mut self) {
-        let istenen = self.ayar.kisayol;
-        if let Some((m, h)) = &self.kisayol {
-            if istenen && !self.kisayol_kayitli {
-                self.kisayol_kayitli = m.register(*h).is_ok();
-            } else if !istenen && self.kisayol_kayitli {
-                let _ = m.unregister(*h);
-                self.kisayol_kayitli = false;
-            }
+        let Some(m) = &self.kisayol else { return };
+        let istenen = (self.ayar.kisayol && !self.tus_yakala).then(|| self.ayar.kisayol_tus.parse::<HotKey>().ok()).flatten();
+        if istenen == self.kayitli {
+            return;
+        }
+        if let Some(h) = self.kayitli.take() {
+            let _ = m.unregister(h);
+        }
+        if let Some(h) = istenen {
+            self.kayitli = m.register(h).is_ok().then_some(h);
         }
     }
 
@@ -482,6 +493,11 @@ impl Uygulama {
     }
 
     fn karta_don(&mut self) {
+        if self.tus_yakala {
+            self.tus_yakala = false;
+            self.kisayolu_uygula();
+        }
+        self.kisayol_hata = None;
         self.dil_listesi = false;
         self.taslak = None;
         self.gorunum = Gorunum::Kart;
@@ -588,6 +604,23 @@ fn bastan_yazi(ui: &egui::Ui, r: Rect, bosluk: f32, metin: &str, font: FontId, r
 /// Kutunun sonundaki işaret (▾, ✓) için konum.
 fn sondaki(r: Rect, bosluk: f32) -> egui::Pos2 {
     if rtl() { r.left_center() + Vec2::new(bosluk, 0.0) } else { r.right_center() - Vec2::new(bosluk, 0.0) }
+}
+
+/// Basılan tuş birleşimini global-hotkey metnine çevirir ("Ctrl+Alt+K"). Ctrl ya da Alt gerekir
+/// (yalnız F tuşları tek başına olabilir), yoksa yazı yazarken kart açılıp kapanırdı.
+fn kisayol_metni(key: Key, m: egui::Modifiers) -> Result<String, String> {
+    let ad = key.name();
+    let f_tusu = ad.len() > 1 && ad.starts_with('F') && ad[1..].chars().all(|c| c.is_ascii_digit());
+    let mut parca = Vec::new();
+    if m.ctrl { parca.push("Ctrl"); }
+    if m.alt { parca.push("Alt"); }
+    if m.shift { parca.push("Shift"); }
+    if !(m.ctrl || m.alt || f_tusu) {
+        return Err(t("ayar.kisayol.gecersiz"));
+    }
+    parca.push(ad);
+    let metin = parca.join("+");
+    metin.parse::<HotKey>().map(|_| metin).map_err(|_| t("ayar.kisayol.gecersiz"))
 }
 
 // ------------------------------------------------------------------ küçük bileşenler
@@ -1069,7 +1102,76 @@ impl Uygulama {
         bolum(ui, &t("ayar.baslangic"), None);
         kutu(ui, oto_baslat, &t("ayar.baslangic.kutu"), None, &[]);
         bolum(ui, &t("ayar.kisayol"), None);
-        kutu(ui, &mut t_.kisayol, &t("ayar.kisayol.kutu"), None, &[]);
+        let tus_metni = t_.kisayol_tus.clone();
+        kutu(ui, &mut t_.kisayol, &tf("ayar.kisayol.kutu", &[("tus", &tus_metni)]), None, &[]);
+        ui.add_space(2.0);
+        self.kisayol_secici(ui, t_);
+    }
+
+    /// Kısayol kutusu ve "Değiştir": tıklayınca basılan tuş birleşimi yeni kısayol olur.
+    fn kisayol_secici(&mut self, ui: &mut egui::Ui, t_: &mut Ayar) {
+        if self.tus_yakala {
+            let olaylar = ui.input(|i| i.events.clone());
+            for o in olaylar {
+                let egui::Event::Key { key, pressed: true, repeat: false, modifiers, .. } = o else { continue };
+                if key == Key::Escape && !modifiers.any() {
+                    self.tus_yakala = false;
+                    self.kisayolu_uygula();
+                    break;
+                }
+                match kisayol_metni(key, modifiers) {
+                    Err(h) => self.kisayol_hata = Some(h),
+                    Ok(metin) => {
+                        // başka uygulama bu birleşimi tutuyorsa şimdi söyle (kaydedince sessizce çalışmasın)
+                        let hk: HotKey = metin.parse().expect("kisayol_metni geçerli üretir");
+                        let bos = match &self.kisayol {
+                            Some(m) => m.register(hk).map(|_| { let _ = m.unregister(hk); }).is_ok(),
+                            None => true,
+                        };
+                        if bos {
+                            t_.kisayol_tus = metin;
+                            t_.kisayol = true;
+                            self.kisayol_hata = None;
+                            self.tus_yakala = false;
+                            self.kisayolu_uygula();
+                        } else {
+                            self.kisayol_hata = Some(t("ayar.kisayol.kullanimda"));
+                        }
+                    }
+                }
+                break;
+            }
+            ui.ctx().request_repaint();
+        }
+        yatay(ui, |ui| {
+            ui.add_space(22.0);
+            let yazi = if self.tus_yakala { t("ayar.kisayol.bekle") } else { t_.kisayol_tus.clone() };
+            let font = if self.tus_yakala { normal(11.5) } else { kalin(12.0) };
+            let galeri = ui.painter().layout_no_wrap(yazi, font, if self.tus_yakala { YESIL } else { YAZI });
+            let (r, _) = ui.allocate_exact_size(galeri.size() + Vec2::new(24.0, 12.0), Sense::hover());
+            ui.painter().rect_filled(r, 6.0, KART);
+            ui.painter().rect_stroke(r, 6.0, Stroke::new(1.0, if self.tus_yakala { YESIL } else { KENAR }), StrokeKind::Inside);
+            ui.painter().galley(r.center() - galeri.size() / 2.0, galeri, YAZI);
+            ui.add_space(6.0);
+            let (dugme_yazi, renk_) = if self.tus_yakala { (t("tus.vazgec"), SOLUK) } else { (t("ayar.kisayol.degistir"), YAZI) };
+            if dugme(ui, &dugme_yazi, KART, HOVER, renk_, normal(11.5)).clicked() {
+                self.tus_yakala = !self.tus_yakala;
+                self.kisayol_hata = None;
+                // beklerken eski kısayol kayıtlı kalırsa ona basmak kartı kapatırdı
+                self.kisayolu_uygula();
+            }
+            if t_.kisayol_tus != crate::ayar::VARSAYILAN_KISAYOL && !self.tus_yakala {
+                ui.add_space(4.0);
+                let r = ui.add(egui::Label::new(RichText::new("↺").font(normal(13.0)).color(SOLUK)).sense(Sense::click()));
+                if r.on_hover_cursor(CursorIcon::PointingHand).on_hover_text(crate::ayar::VARSAYILAN_KISAYOL).clicked() {
+                    t_.kisayol_tus = crate::ayar::VARSAYILAN_KISAYOL.into();
+                }
+            }
+        });
+        if let Some(h) = &self.kisayol_hata {
+            ui.add_space(4.0);
+            sarili(ui, h, normal(10.7), SARI);
+        }
     }
 
     fn sekme_gorunum(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, t_: &mut Ayar) {
@@ -1279,7 +1381,8 @@ impl eframe::App for Uygulama {
                 self.gizle(&ctx);
             }
         }
-        if ctx.input(|i| i.key_pressed(Key::Escape)) {
+        // kısayol beklenirken Esc yalnız beklemeyi iptal eder (ayarlar sekmesinde işlenir)
+        if !self.tus_yakala && ctx.input(|i| i.key_pressed(Key::Escape)) {
             if self.gorunum == Gorunum::Ayarlar { self.karta_don() } else { self.gizle(&ctx) }
         }
         self.yazilari_uygula(&ctx);
@@ -1308,5 +1411,29 @@ impl eframe::App for Uygulama {
             self.konumla(&ctx, h);
         }
         self.simgeyi_guncelle();
+    }
+}
+
+#[cfg(test)]
+mod testler {
+    use super::*;
+
+    #[test]
+    fn kisayol_metni_cevirisi() {
+        let m = |ctrl, alt, shift| egui::Modifiers { ctrl, alt, shift, ..Default::default() };
+        assert_eq!(kisayol_metni(Key::U, m(true, false, true)).unwrap(), "Ctrl+Shift+U");
+        assert_eq!(kisayol_metni(Key::K, m(true, true, false)).unwrap(), "Ctrl+Alt+K");
+        assert_eq!(kisayol_metni(Key::Num7, m(false, true, false)).unwrap(), "Alt+7");
+        assert_eq!(kisayol_metni(Key::F9, m(false, false, false)).unwrap(), "F9");
+        // değiştirici olmadan harf ya da yalnız Shift kabul edilmez
+        assert!(kisayol_metni(Key::A, m(false, false, false)).is_err());
+        assert!(kisayol_metni(Key::A, m(false, false, true)).is_err());
+        // üretilen metin ayardan geri okunabilmeli
+        let mut a = Ayar { kisayol_tus: "Ctrl+Alt+K".into(), ..Ayar::default() };
+        a.duzelt();
+        assert_eq!(a.kisayol_tus, "Ctrl+Alt+K");
+        a.kisayol_tus = "Ctrl+Bozuk".into();
+        a.duzelt();
+        assert_eq!(a.kisayol_tus, crate::ayar::VARSAYILAN_KISAYOL);
     }
 }

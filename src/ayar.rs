@@ -24,6 +24,7 @@ pub enum Goster {
 }
 
 pub const ARALIKLAR: [u32; 5] = [1, 3, 5, 10, 15];
+pub const VARSAYILAN_KISAYOL: &str = "Ctrl+Shift+U";
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(default)]
@@ -46,8 +47,10 @@ pub struct Ayar {
     pub tempo: bool,
     /// Sağlayıcı durum sayfalarını kontrol et
     pub servis: bool,
-    /// Ctrl+Shift+U kısayolu
+    /// Kartı açıp kapatan genel kısayol açık mı
     pub kisayol: bool,
+    /// Kısayolun tuşları, ör. "Ctrl+Shift+U" (global-hotkey biçimi)
+    pub kisayol_tus: String,
     /// Kalan bu değerin üstündeyse yeşil.
     pub yesil: u8,
     /// Kalan bu değerin üstündeyse sarı, değilse kırmızı.
@@ -71,6 +74,7 @@ impl Default for Ayar {
             tempo: true,
             servis: true,
             kisayol: true,
+            kisayol_tus: VARSAYILAN_KISAYOL.into(),
             yesil: 50,
             sari: 20,
         }
@@ -117,6 +121,9 @@ impl Ayar {
         }
         self.yesil = self.yesil.clamp(10, 95);
         self.sari = self.sari.clamp(5, self.yesil - 5);
+        if self.kisayol_tus.parse::<global_hotkey::hotkey::HotKey>().is_err() {
+            self.kisayol_tus = VARSAYILAN_KISAYOL.into();
+        }
         if !crate::dil::DILLER.iter().any(|(k, _)| *k == self.dil) {
             self.dil = "sistem".into();
         }
