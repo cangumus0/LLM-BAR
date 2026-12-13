@@ -99,9 +99,12 @@ pub struct Uygulama {
     dil_listesi: bool,
     durum: Option<Durum>,
     sorunlar: Arc<Mutex<BTreeMap<Arac, String>>>,
+    servis_tx: mpsc::Sender<()>,
     yenileniyor: bool,
-    is_tx: mpsc::Sender<()>,
-    sonuc_rx: mpsc::Receiver<Durum>,
+    /// Son yenileme isteğinin sıra numarası; yalnız ona ait sonuç gelince "yenileniyor" kalkar
+    istek_no: u64,
+    is_tx: mpsc::Sender<u64>,
+    sonuc_rx: mpsc::Receiver<(u64, Durum)>,
     olay_rx: mpsc::Receiver<Olay>,
     tepsi: TrayIcon,
     menu: MenuOgeleri,
@@ -185,11 +188,15 @@ fn yazi_tipleri(ctx: &egui::Context, dil: &str, cjk: bool) {
     ctx.set_fonts(f);
 }
 
-fn isci(paylasilan: Arc<Mutex<Ayar>>, rx: mpsc::Receiver<()>, tx: mpsc::Sender<Durum>, ctx: egui::Context) {
+fn isci(paylasilan: Arc<Mutex<Ayar>>, rx: mpsc::Receiver<u64>, tx: mpsc::Sender<(u64, Durum)>, ctx: egui::Context) {
     let mut son: Option<Instant> = None;
+    let mut istenen = 0u64;
     loop {
         let istendi = match rx.recv_timeout(Duration::from_secs(2)) {
-            Ok(()) => true,
+            Ok(n) => {
+                istenen = istenen.max(n);
+                true
+            }
             Err(RecvTimeoutError::Timeout) => false,
             Err(RecvTimeoutError::Disconnected) => return,
         };
@@ -197,10 +204,12 @@ fn isci(paylasilan: Arc<Mutex<Ayar>>, rx: mpsc::Receiver<()>, tx: mpsc::Sender<D
         // ilk açılışta bir kez okur; sonra otomatik yenileme kapalıysa yalnız elle
         let vakti = son.is_none_or(|t| a.oto && t.elapsed() >= Duration::from_secs(a.aralik_dk as u64 * 60));
         if istendi || vakti {
-            while rx.try_recv().is_ok() {}
+            while let Ok(n) = rx.try_recv() {
+                istenen = istenen.max(n);
+            }
             let d = okuyucu::oku(&a);
             son = Some(Instant::now());
-            if tx.send(d).is_err() {
+            if tx.send((istenen, d)).is_err() {
                 return;
             }
             ctx.request_repaint();
@@ -208,7 +217,7 @@ fn isci(paylasilan: Arc<Mutex<Ayar>>, rx: mpsc::Receiver<()>, tx: mpsc::Sender<D
     }
 }
 
-fn servis_iscisi(paylasilan: Arc<Mutex<Ayar>>, sorunlar: Arc<Mutex<BTreeMap<Arac, String>>>, ctx: egui::Context) {
+fn servis_iscisi(paylasilan: Arc<Mutex<Ayar>>, sorunlar: Arc<Mutex<BTreeMap<Arac, String>>>, uyan: mpsc::Receiver<()>, ctx: egui::Context) {
     loop {
         let a = paylasilan.lock().unwrap().clone();
         let yeni = if a.servis {
@@ -222,7 +231,11 @@ fn servis_iscisi(paylasilan: Arc<Mutex<Ayar>>, sorunlar: Arc<Mutex<BTreeMap<Arac
             *sorunlar.lock().unwrap() = yeni;
             ctx.request_repaint();
         }
-        std::thread::sleep(SERVIS_ARALIK);
+        // ayar değişince hemen, yoksa 5 dakikada bir; uygulama kapanınca çık
+        match uyan.recv_timeout(SERVIS_ARALIK) {
+            Err(RecvTimeoutError::Disconnected) => return,
+            _ => while uyan.try_recv().is_ok() {},
+        }
     }
 }
 
@@ -323,11 +336,12 @@ impl Uygulama {
         let sorunlar = Arc::new(Mutex::new(BTreeMap::new()));
         let (is_tx, is_rx) = mpsc::channel();
         let (sonuc_tx, sonuc_rx) = mpsc::channel();
+        let (servis_tx, servis_rx) = mpsc::channel();
         {
             let (p, c) = (paylasilan.clone(), ctx.clone());
             std::thread::spawn(move || isci(p, is_rx, sonuc_tx, c));
             let (p, s, c) = (paylasilan.clone(), sorunlar.clone(), ctx.clone());
-            std::thread::spawn(move || servis_iscisi(p, s, c));
+            std::thread::spawn(move || servis_iscisi(p, s, servis_rx, c));
         }
 
         let mut u = Uygulama {
@@ -343,7 +357,9 @@ impl Uygulama {
             dil_listesi: false,
             durum: None,
             sorunlar,
+            servis_tx,
             yenileniyor: true,
+            istek_no: 0,
             is_tx,
             sonuc_rx,
             olay_rx,
@@ -375,7 +391,8 @@ impl Uygulama {
 
     fn yenile(&mut self) {
         self.yenileniyor = true;
-        let _ = self.is_tx.send(());
+        self.istek_no += 1;
+        let _ = self.is_tx.send(self.istek_no);
     }
 
     fn kisayolu_uygula(&mut self) {
@@ -402,6 +419,7 @@ impl Uygulama {
             yazi_tipleri(ctx, &kod, cjk);
             self.yazi_anahtar = anahtar;
         }
+        RTL.store(kod == "ar", std::sync::atomic::Ordering::Relaxed);
         if kod != self.etkin_dil {
             self.etkin_dil = kod;
             self.simge_anahtar.clear();
@@ -442,6 +460,7 @@ impl Uygulama {
         self.ayar.duzelt();
         let _ = self.ayar.kaydet();
         *self.paylasilan.lock().unwrap() = self.ayar.clone();
+        let _ = self.servis_tx.send(());
         self.menuyu_guncelle();
         self.kisayolu_uygula();
         if yeni_arac {
@@ -494,6 +513,9 @@ impl Uygulama {
         self.gorunur = false;
         self.gizlendi = Some(Instant::now());
         self.karta_don();
+        // kaydedilmeden kapatılan ayarlardaki dil önizlemesi menüde ve ipucunda kalmasın
+        self.yazilari_uygula(ctx);
+        self.simgeyi_guncelle();
     }
 
     fn ac_kapa(&mut self, ctx: &egui::Context) {
@@ -525,6 +547,42 @@ impl Uygulama {
         let ppp = ctx.pixels_per_point();
         win::calisma_alani().map_or(800.0, |(_, ust, _, alt)| (alt - ust) as f32 / ppp - 2.0 * KENAR_BOSLUK)
     }
+}
+
+// ------------------------------------------------------------------ sağdan sola (Arapça)
+
+static RTL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Etkin dil sağdan sola mı (Arapça). Satırlar aynalanır, metin sağa yaslanır, çubuklar sağdan dolar.
+fn rtl() -> bool {
+    RTL.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `ui.horizontal` gibi bir satır; sağdan sola dilde öğeler sağdan başlar.
+fn yatay<R>(ui: &mut egui::Ui, f: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let yon = if rtl() { Layout::right_to_left(Align::Center) } else { Layout::left_to_right(Align::Center) };
+    let boyut = Vec2::new(ui.available_width(), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(boyut, yon, f).inner
+}
+
+/// Satırın karşı ucuna yaslanan kısım (soldan sağa dilde sağ uç, sağdan sola dilde sol uç).
+fn uzak<R>(ui: &mut egui::Ui, f: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let yon = if rtl() { Layout::left_to_right(Align::Center) } else { Layout::right_to_left(Align::Center) };
+    ui.with_layout(yon, f).inner
+}
+
+/// Kutu içinde baştan hizalı metin (soldan sağa dilde sol, sağdan sola dilde sağ).
+fn bastan_yazi(ui: &egui::Ui, r: Rect, bosluk: f32, metin: &str, font: FontId, renk_: Color32) {
+    if rtl() {
+        ui.painter().text(r.right_center() - Vec2::new(bosluk, 0.0), Align2::RIGHT_CENTER, metin, font, renk_);
+    } else {
+        ui.painter().text(r.left_center() + Vec2::new(bosluk, 0.0), Align2::LEFT_CENTER, metin, font, renk_);
+    }
+}
+
+/// Kutunun sonundaki işaret (▾, ✓) için konum.
+fn sondaki(r: Rect, bosluk: f32) -> egui::Pos2 {
+    if rtl() { r.left_center() + Vec2::new(bosluk, 0.0) } else { r.right_center() - Vec2::new(bosluk, 0.0) }
 }
 
 // ------------------------------------------------------------------ küçük bileşenler
@@ -590,14 +648,16 @@ fn cubuk(ui: &mut egui::Ui, kalan: u8, r: Color32) {
     ui.painter().rect_filled(alan, 3.0, BOS);
     if kalan > 0 {
         let w = (alan.width() * kalan as f32 / 100.0).max(6.0);
-        ui.painter().rect_filled(Rect::from_min_size(alan.min, Vec2::new(w, 6.0)), 3.0, r);
+        let x = if rtl() { alan.right() - w } else { alan.left() };
+        ui.painter().rect_filled(Rect::from_min_size(egui::pos2(x, alan.top()), Vec2::new(w, 6.0)), 3.0, r);
     }
 }
 
 /// Yan yana seçenekler; `satir_genisligi` verilirse satıra sığmayanlar alt satıra geçer.
 fn secmeli<T: PartialEq + Copy>(ui: &mut egui::Ui, deger: &mut T, secenekler: &[(T, String)], etkin: bool) {
     Frame::new().fill(KENAR).corner_radius(8).inner_margin(Margin::same(2)).show(ui, |ui| {
-        ui.horizontal_wrapped(|ui| {
+        let yon = if rtl() { Layout::right_to_left(Align::Center) } else { Layout::left_to_right(Align::Center) };
+        ui.with_layout(yon.with_main_wrap(true), |ui| {
             ui.spacing_mut().item_spacing = Vec2::new(2.0, 2.0);
             for (d, yazi) in secenekler {
                 let sec = *deger == *d;
@@ -628,7 +688,7 @@ fn kutu(ui: &mut egui::Ui, acik: &mut bool, yazi: &str, not_: Option<&str>, logo
 /// `etkin` false ise kutu soluk görünür ve tıklanamaz (ör. bilgisayarda kurulu olmayan araç).
 fn kutu_e(ui: &mut egui::Ui, acik: &mut bool, yazi: &str, not_: Option<&str>, logolar: &[egui::TextureId], etkin: bool) -> bool {
     let mut degisti = false;
-    ui.horizontal(|ui| {
+    yatay(ui, |ui| {
         let (r, r1) = ui.allocate_exact_size(Vec2::new(16.0, 20.0), Sense::click());
         ui.add_space(4.0);
         if !logolar.is_empty() {
@@ -671,10 +731,10 @@ fn kutu_e(ui: &mut egui::Ui, acik: &mut bool, yazi: &str, not_: Option<&str>, lo
 /// −/+ ile 5'er adım değişen yüzde; dönen değer adım farkıdır.
 fn adimlayici(ui: &mut egui::Ui, nokta_rengi: Color32, yazi: &str, deger: u8) -> i32 {
     let mut fark = 0;
-    ui.horizontal(|ui| {
+    yatay(ui, |ui| {
         nokta(ui, nokta_rengi);
         let (r, _) = ui.allocate_exact_size(Vec2::new(150.0, 26.0), Sense::hover());
-        ui.painter().text(r.left_center() + Vec2::new(4.0, 0.0), Align2::LEFT_CENTER, yazi, normal(12.0), ETIKET);
+        bastan_yazi(ui, r, 4.0, yazi, normal(12.0), ETIKET);
         Frame::new().fill(KENAR).corner_radius(8).inner_margin(Margin::same(2)).show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
@@ -744,7 +804,7 @@ fn sekmeler(ui: &mut egui::Ui, secili: &mut Sekme) {
         (Sekme::Hakkinda, t("sekme.hakkinda")),
     ];
     let w = ui.available_width() / liste.len() as f32;
-    ui.horizontal(|ui| {
+    yatay(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         for (s, yazi) in liste {
             let sec = *secili == s;
@@ -775,10 +835,10 @@ fn sekmeler(ui: &mut egui::Ui, secili: &mut Sekme) {
 impl Uygulama {
     fn baslik(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let mut eylem = None;
-        ui.horizontal(|ui| {
+        yatay(ui, |ui| {
             ui.set_height(26.0);
             if self.gorunum == Gorunum::Ayarlar {
-                if ikon_tus(ui, "←", 14.0).clicked() {
+                if ikon_tus(ui, if rtl() { "→" } else { "←" }, 14.0).clicked() {
                     eylem = Some("geri");
                 }
                 ui.label(RichText::new(t("baslik.ayarlar")).font(kalin(14.7)).color(YAZI));
@@ -786,7 +846,7 @@ impl Uygulama {
                 ui.add_space(2.0);
                 ui.label(RichText::new(t("baslik.kart")).font(kalin(14.7)).color(YAZI));
             }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            uzak(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 if ikon_tus(ui, "✕", 12.5).clicked() {
                     eylem = Some("kapat");
@@ -826,7 +886,7 @@ impl Uygulama {
             .inner_margin(Margin { left: 14, right: 14, top: 9, bottom: 11 })
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                ui.horizontal(|ui| {
+                yatay(ui, |ui| {
                     nokta(ui, durum_rengi);
                     ui.add_space(4.0);
                     logolari_ciz(ui, &self.logo_kimlikleri(arac), 15.0);
@@ -838,7 +898,7 @@ impl Uygulama {
                         ui.label(RichText::new(k).font(normal(10.7)).color(SOLUK));
                     }
                     if let Some(k) = durum_k.filter(|k| *k <= a.yesil) {
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        uzak(ui, |ui| {
                             let s = if k <= a.sari { t("durum.kritik") } else { t("durum.azaliyor") };
                             ui.label(RichText::new(s).font(kalin(10.7)).color(durum_rengi));
                         });
@@ -860,13 +920,13 @@ impl Uygulama {
                     Ok(_) => {
                         for (i, x) in satirlar.iter().enumerate() {
                             let r = renk(Some(x.kalan), a);
-                            ui.horizontal(|ui| {
+                            yatay(ui, |ui| {
                                 ui.label(RichText::new(x.etiket()).font(normal(12.0)).color(ETIKET));
                                 let s = veri::sure_metni(x.sifirlanma);
                                 if !s.is_empty() {
                                     ui.label(RichText::new(format!("·  {s}")).font(normal(10.7)).color(SOLUK));
                                 }
-                                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                uzak(ui, |ui| {
                                     ui.label(RichText::new(yuzde(x.kalan)).font(kalin(13.3)).color(r));
                                     if a.tempo {
                                         if let Some(f) = x.tempo() {
@@ -895,7 +955,7 @@ impl Uygulama {
 
     fn kart(&mut self, ui: &mut egui::Ui) {
         ui.add_space(10.0);
-        let sorunlar = self.sorunlar.lock().unwrap().clone();
+        let sorunlar = if self.ayar.servis { self.sorunlar.lock().unwrap().clone() } else { BTreeMap::new() };
         match &self.durum {
             None => {
                 ui.label(RichText::new(t("durum.yukleniyor")).font(normal(12.0)).color(SOLUK));
@@ -909,7 +969,7 @@ impl Uygulama {
         }
         ui.add_space(2.0);
         let mut degistir = false;
-        ui.horizontal(|ui| {
+        yatay(ui, |ui| {
             let (yazi, r) = if self.ayar.oto {
                 (format!("●  {}", tf("alt.oto_acik", &[("dk", &self.ayar.aralik_dk.to_string())])), YESIL)
             } else {
@@ -918,7 +978,7 @@ impl Uygulama {
             if dugme(ui, &yazi, ARKA, HOVER, r, kalin(10.7)).clicked() {
                 degistir = true;
             }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            uzak(ui, |ui| {
                 let z = self.durum.as_ref().map_or("—".to_string(), |d| d.zaman.format("%H:%M").to_string());
                 ui.label(RichText::new(tf("alt.son", &[("saat", &z)])).font(normal(10.7)).color(SOLUK));
             });
@@ -961,8 +1021,8 @@ impl Uygulama {
         let acik = self.dil_listesi;
         ui.painter().rect_filled(r, 7.0, if resp.hovered() || acik { HOVER } else { KART });
         ui.painter().rect_stroke(r, 7.0, Stroke::new(1.0, if acik { YESIL } else { KENAR }), StrokeKind::Inside);
-        ui.painter().text(r.left_center() + Vec2::new(12.0, 0.0), Align2::LEFT_CENTER, &secili_ad, normal(12.5), YAZI);
-        ui.painter().text(r.right_center() - Vec2::new(14.0, 0.0), Align2::CENTER_CENTER, if acik { "▴" } else { "▾" }, normal(12.0), SOLUK);
+        bastan_yazi(ui, r, 12.0, &secili_ad, normal(12.5), YAZI);
+        ui.painter().text(sondaki(r, 14.0), Align2::CENTER_CENTER, if acik { "▴" } else { "▾" }, normal(12.0), SOLUK);
         if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() {
             self.dil_listesi = !acik;
         }
@@ -977,10 +1037,9 @@ impl Uygulama {
                         if sec || resp.hovered() {
                             ui.painter().rect_filled(r, 5.0, if sec { SECILI } else { HOVER });
                         }
-                        ui.painter().text(r.left_center() + Vec2::new(10.0, 0.0), Align2::LEFT_CENTER, ad,
-                                          if sec { kalin(12.0) } else { normal(12.0) }, if sec { YAZI } else { ETIKET });
+                        bastan_yazi(ui, r, 10.0, ad, if sec { kalin(12.0) } else { normal(12.0) }, if sec { YAZI } else { ETIKET });
                         if sec {
-                            ui.painter().text(r.right_center() - Vec2::new(12.0, 0.0), Align2::CENTER_CENTER, "✓", normal(12.0), YESIL);
+                            ui.painter().text(sondaki(r, 12.0), Align2::CENTER_CENTER, "✓", normal(12.0), YESIL);
                         }
                         if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() {
                             t_.dil = kod.to_string();
@@ -994,7 +1053,7 @@ impl Uygulama {
         bolum(ui, &t("ayar.oto"), None);
         kutu(ui, &mut t_.oto, &t("ayar.oto.kutu"), None, &[]);
         ui.add_space(2.0);
-        ui.horizontal(|ui| {
+        yatay(ui, |ui| {
             ui.label(RichText::new(t("ayar.oto.her")).font(normal(12.0)).color(if t_.oto { ETIKET } else { SOLUK }));
             ui.add_space(4.0);
             let s: Vec<(u32, String)> = ARALIKLAR.iter().map(|d| (*d, tf("ayar.dk", &[("dk", &d.to_string())]))).collect();
@@ -1038,7 +1097,7 @@ impl Uygulama {
         let ozet = tf("ayar.esik.ozet", &[("y", &yuzde(t_.yesil)), ("s1", &yuzde(t_.sari + 1)), ("s", &yuzde(t_.sari))]);
         sarili(ui, &ozet, normal(10.7), SOLUK);
         ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        yatay(ui, |ui| {
             ui.label(RichText::new(t("ayar.onizleme")).font(normal(10.7)).color(SOLUK));
             ui.add_space(6.0);
             for d in &dokular {
@@ -1076,14 +1135,14 @@ impl Uygulama {
 
     fn sekme_hakkinda(&mut self, ui: &mut egui::Ui) {
         ui.add_space(14.0);
-        ui.horizontal(|ui| {
+        yatay(ui, |ui| {
             ui.label(RichText::new(t("uygulama.ad")).font(kalin(14.0)).color(YAZI));
             ui.label(RichText::new(tf("hakkinda.surum", &[("v", env!("CARGO_PKG_VERSION"))])).font(normal(11.0)).color(SOLUK));
         });
         ui.add_space(8.0);
         sarili(ui, &t("hakkinda.aciklama"), normal(12.0), ETIKET);
         ui.add_space(10.0);
-        sarili(ui, &format!("{} Grok: Lobe Icons (MIT).", t("hakkinda.tesekkur")), normal(10.7), SOLUK);
+        sarili(ui, &dil::sekillendir(&format!("{} Grok: Lobe Icons (MIT).", dil::ham("hakkinda.tesekkur"))), normal(10.7), SOLUK);
         ui.add_space(6.0);
     }
 
@@ -1109,12 +1168,12 @@ impl Uygulama {
 
         ui.add_space(14.0);
         let mut eylem = None;
-        ui.horizontal(|ui| {
+        yatay(ui, |ui| {
             let r = ui.add(egui::Label::new(RichText::new(t("tus.varsayilan")).font(normal(10.7)).color(SOLUK)).sense(Sense::click()));
             if r.on_hover_cursor(CursorIcon::PointingHand).clicked() {
                 eylem = Some("varsayilan");
             }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            uzak(ui, |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
                 if dugme(ui, &t("tus.kaydet"), YESIL, karistir(YESIL, Color32::WHITE, 0.12), Color32::WHITE, kalin(12.0)).clicked() {
                     eylem = Some("kaydet");
@@ -1130,7 +1189,16 @@ impl Uygulama {
             Some("varsayilan") => {
                 // dil ve otomatik yenileme kişisel tercih olarak korunur
                 let (oto, dil_) = self.taslak.as_ref().map_or((true, "sistem".into()), |t| (t.oto, t.dil.clone()));
-                self.taslak = Some(Ayar { oto, dil: dil_, ..Ayar::default() });
+                let mut v = Ayar { oto, dil: dil_, ..Ayar::default() };
+                // kurulu olmayan araçlar varsayılanda da kapalı (hiçbiri kurulu değilse varsayılan kalsın)
+                if self.kurulu.iter().any(|k| *k) {
+                    for (i, x) in Arac::HEPSI.into_iter().enumerate() {
+                        if !self.kurulu[i] {
+                            x.sec(&mut v, false);
+                        }
+                    }
+                }
+                self.taslak = Some(v);
             }
             _ => {}
         }
@@ -1171,9 +1239,11 @@ impl eframe::App for Uygulama {
                 _ => {}
             }
         }
-        while let Ok(d) = self.sonuc_rx.try_recv() {
+        while let Ok((n, d)) = self.sonuc_rx.try_recv() {
             self.durum = Some(d);
-            self.yenileniyor = false;
+            if n >= self.istek_no {
+                self.yenileniyor = false;
+            }
         }
         self.yazilari_uygula(ctx);
         self.simgeyi_guncelle();
@@ -1217,12 +1287,16 @@ impl eframe::App for Uygulama {
             .inner_margin(Margin { left: PAD, right: PAD, top: 12, bottom: 12 })
             .show(ui, |ui| {
                 ui.set_width(G - 2.0 * PAD as f32 - 2.0);
-                self.baslik(ui, &ctx);
-                match self.gorunum {
-                    Gorunum::Kart => self.kart(ui),
-                    // başlık, sekmeler ve alttaki düğmeler için yer bırak
-                    Gorunum::Ayarlar => self.ayarlar(ui, &ctx, azami - 150.0),
-                }
+                // sağdan sola dilde alt alta gelen öğeler sağa yaslanır
+                let hiza = if rtl() { Align::Max } else { Align::Min };
+                ui.with_layout(Layout::top_down(hiza), |ui| {
+                    self.baslik(ui, &ctx);
+                    match self.gorunum {
+                        Gorunum::Kart => self.kart(ui),
+                        // başlık, sekmeler ve alttaki düğmeler için yer bırak
+                        Gorunum::Ayarlar => self.ayarlar(ui, &ctx, azami - 150.0),
+                    }
+                });
             });
         if self.gorunur {
             let h = cevap.response.rect.height().ceil().min(azami);

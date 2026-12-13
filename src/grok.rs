@@ -5,14 +5,13 @@
 //! 1. `grok usage --json` → {"status":"ok","usedPercent":n,"period":"weekly","resetsAt":"…","partialFailure":null}
 //! 2. olmazsa `grok agent stdio` üzerinden JSON-RPC `initialize` + `_x.ai/billing`
 use crate::dil::{t, tf};
-use crate::okuyucu::{agaci_kapat, bul, calistir_json, ev, komut, ortam};
+use crate::okuyucu::{agaci_kapat, baslat, bul, calistir_json, ev, komut, ortam, satir_okuyucu};
 use crate::veri::{Pencere, Sonuc, Tur};
 use chrono::{DateTime, Local};
 use serde_json::{json, Value};
-use std::io::{BufRead, BufReader, Write};
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::Stdio;
-use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 pub fn yol() -> Option<PathBuf> {
@@ -55,7 +54,7 @@ pub fn fatura_coz(r: &Value) -> Sonuc {
         let Some(yuzde) = yuzde else { return Err(tf("hata.taninmadi", &[("ad", "grok")])) };
         let (bas, son) = (zaman(&c["currentPeriod"]["start"]), zaman(&c["currentPeriod"]["end"]).or_else(|| zaman(&c["billingPeriodEnd"])));
         let dk = match (bas, son) {
-            (Some(b), Some(s)) if s > b => Some((s - b).num_minutes() as u32),
+            (Some(b), Some(s)) if s > b => u32::try_from((s - b).num_minutes()).ok().filter(|d| *d > 0),
             _ => None,
         };
         let tur = match dk {
@@ -71,7 +70,7 @@ pub fn fatura_coz(r: &Value) -> Sonuc {
             let son = zaman(&r["billingCycle"]["billingPeriodEnd"]);
             let bas = zaman(&r["billingCycle"]["billingPeriodStart"]);
             let dk = match (bas, son) {
-                (Some(b), Some(s)) if s > b => Some((s - b).num_minutes() as u32),
+                (Some(b), Some(s)) if s > b => u32::try_from((s - b).num_minutes()).ok().filter(|d| *d > 0),
                 _ => None,
             };
             Ok(vec![Pencere::yeni(Tur::Ay, None, (k / s * 100.0).clamp(0.0, 100.0), son).uzunluk(dk)])
@@ -89,17 +88,9 @@ fn kullanim(exe: &std::path::Path) -> Sonuc {
 fn acp(exe: &std::path::Path) -> Sonuc {
     let mut c = komut(exe);
     c.args(["agent", "stdio"]);
-    let mut cocuk = c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|h| h.to_string())?;
+    let mut cocuk = baslat(c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()))?;
     let mut giris = cocuk.stdin.take().unwrap();
-    let cikis = cocuk.stdout.take().unwrap();
-    let (tx, rx) = mpsc::channel::<String>();
-    std::thread::spawn(move || {
-        for satir in BufReader::new(cikis).lines().map_while(Result::ok) {
-            if tx.send(satir).is_err() {
-                break;
-            }
-        }
-    });
+    let rx = satir_okuyucu(cocuk.stdout.take().unwrap());
     let mut gonder = |m: Value| writeln!(giris, "{m}").and_then(|_| giris.flush()).map_err(|h| h.to_string());
     let sonuc = (|| {
         gonder(json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
@@ -107,9 +98,10 @@ fn acp(exe: &std::path::Path) -> Sonuc {
             "clientCapabilities": {"fs": {"readTextFile": false, "writeTextFile": false}, "terminal": false}}}))?;
         let son = Instant::now() + Duration::from_secs(15);
         loop {
-            let satir = rx
-                .recv_timeout(son.saturating_duration_since(Instant::now()))
-                .map_err(|_| tf("hata.yanit_yok", &[("ad", "grok")]))?;
+            // sürekli satır yazan süreçte de süre dolunca çık
+            let yok = || tf("hata.yanit_yok", &[("ad", "grok")]);
+            let kalan = son.checked_duration_since(Instant::now()).ok_or_else(yok)?;
+            let satir = rx.recv_timeout(kalan).map_err(|_| yok())?;
             let Ok(d) = serde_json::from_str::<Value>(&satir) else { continue };
             if !d["error"].is_null() && matches!(d["id"].as_i64(), Some(1) | Some(2)) {
                 let m = d["error"]["message"].as_str().unwrap_or_default();
@@ -128,7 +120,8 @@ fn acp(exe: &std::path::Path) -> Sonuc {
 
 pub fn oku() -> Sonuc {
     let exe = yol().ok_or_else(|| tf("hata.bulunamadi", &[("ad", "grok")]))?;
-    kullanim(&exe).or_else(|ilk| acp(&exe).map_err(|_| ilk))
+    // yedek yol oturum yok diyorsa o daha anlamlı ("grok login" gerekiyor); yoksa ilk hata
+    kullanim(&exe).or_else(|ilk| acp(&exe).map_err(|h| if h == t("hata.oturum_yok") { h } else { ilk }))
 }
 
 #[cfg(test)]

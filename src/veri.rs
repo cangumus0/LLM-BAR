@@ -104,6 +104,9 @@ impl Pencere {
     /// Kullanım, pencerede geçen süreye göre beklenenden kaç puan ileride (+) ya da geride (−).
     pub fn tempo(&self) -> Option<i32> {
         let (t, dk) = (self.sifirlanma?, self.uzunluk_dk? as f64);
+        if dk <= 0.0 {
+            return None; // uzunluğu bilinmeyen/sıfır pencerede tempo anlamsız (sıfıra bölme)
+        }
         let kalan_dk = (t - Local::now()).num_seconds() as f64 / 60.0;
         let gecen = (1.0 - kalan_dk / dk).clamp(0.0, 1.0);
         if gecen < 0.05 {
@@ -114,14 +117,15 @@ impl Pencere {
 
     pub fn etiket(&self) -> String {
         let temel = match self.tur {
-            Tur::BesSaat => t("pencere.5saat"),
-            Tur::Hafta => t("pencere.hafta"),
-            Tur::Ay => t("pencere.ay"),
-            Tur::Diger => t("pencere.limit"),
+            Tur::BesSaat => crate::dil::ham("pencere.5saat"),
+            Tur::Hafta => crate::dil::ham("pencere.hafta"),
+            Tur::Ay => crate::dil::ham("pencere.ay"),
+            Tur::Diger => crate::dil::ham("pencere.limit"),
         };
+        // ham çeviri + Latin ek ad bir kez şekillendirilir (Arapçada Latin parça ters dönmesin)
         match &self.ek {
-            Some(e) => format!("{temel} · {e}"),
-            None => temel.to_string(),
+            Some(e) => crate::dil::sekillendir(&format!("{temel} · {e}")),
+            None => crate::dil::sekillendir(&temel),
         }
     }
 
@@ -211,7 +215,13 @@ pub fn ipucu(d: &Durum, a: &Ayar) -> String {
         match sonuc {
             Ok(p) => {
                 let f = |t| ana(p, t).map_or("?".to_string(), |k| k.to_string());
-                s += &format!("\n{} {}/{}", arac.ad(), f(Tur::BesSaat), f(Tur::Hafta));
+                if ana(p, Tur::BesSaat).is_none() && ana(p, Tur::Hafta).is_none() {
+                    // aylık döngü gibi 5 saat/hafta olmayan araçta tek değer (ör. Grok Build 75)
+                    let k = oncelikli(p, a).map_or("?".to_string(), |k| k.to_string());
+                    s += &format!("\n{} {k}", arac.ad());
+                } else {
+                    s += &format!("\n{} {}/{}", arac.ad(), f(Tur::BesSaat), f(Tur::Hafta));
+                }
             }
             Err(_) => s += &format!("\n{} {}", arac.ad(), t("ipucu.okunamadi")),
         }
@@ -269,5 +279,16 @@ mod testler {
         assert_eq!(renk_rgb(Some(51), &a), [46, 160, 67]);
         assert_eq!(renk_rgb(Some(50), &a), [210, 153, 34]);
         assert_eq!(renk_rgb(Some(20), &a), [207, 34, 46]);
+    }
+
+    #[test]
+    fn ipucu_aylik_tek_deger() {
+        let mut araclar = std::collections::BTreeMap::new();
+        araclar.insert(Arac::GrokBuild, Ok(vec![p(Tur::Ay, None, 75)]));
+        araclar.insert(Arac::Claude, Ok(vec![p(Tur::BesSaat, None, 40), p(Tur::Hafta, None, 60)]));
+        let d = Durum { zaman: Local::now(), araclar };
+        let s = ipucu(&d, &Ayar::default());
+        assert!(s.contains("Grok Build 75"), "{s}");
+        assert!(s.contains("Claude 40/60"), "{s}");
     }
 }

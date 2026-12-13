@@ -151,6 +151,12 @@ pub fn sekillendir(s: &str) -> String {
     cikti
 }
 
+/// Şekillendirilmemiş çeviri; sonuna başka metin eklenip tümü bir kez `sekillendir`den geçirilecekse.
+pub fn ham(anahtar: &str) -> String {
+    let e = ETKIN.read().unwrap();
+    e.1.get(anahtar).or_else(|| TURKCE.get(anahtar)).cloned().unwrap_or_else(|| anahtar.to_string())
+}
+
 pub fn t(anahtar: &str) -> String {
     let e = ETKIN.read().unwrap();
     let ham = e.1.get(anahtar).or_else(|| TURKCE.get(anahtar)).cloned().unwrap_or_else(|| anahtar.to_string());

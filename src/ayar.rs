@@ -125,6 +125,7 @@ impl Ayar {
             self.codex = true;
             self.gemini = true;
             self.agy_diger = true;
+            self.grok = true;
         }
     }
 

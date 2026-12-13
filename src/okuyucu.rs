@@ -4,7 +4,7 @@
 use crate::ayar::Ayar;
 use crate::dil::{t, tf};
 use crate::veri::{Arac, Durum, Pencere, Sonuc, Tur};
-use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone, Timelike};
+use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use regex::Regex;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -63,42 +63,93 @@ pub(crate) fn komut(exe: &Path) -> Command {
     c
 }
 
+/// Süreci başlatır ve iş nesnesine bağlar: uygulama kapanınca alt süreçler (torunlar dahil) de kapanır.
+pub(crate) fn baslat(c: &mut Command) -> Result<Child, String> {
+    let cocuk = c.spawn().map_err(|h| h.to_string())?;
+    crate::win::ise_bagla(&cocuk);
+    Ok(cocuk)
+}
+
 pub(crate) fn agaci_kapat(c: &mut Child) {
-    let _ = komut(Path::new("taskkill"))
+    // tam yol: çalışma klasöründeki (ör. İndirilenler) aynı adlı bir dosya çalıştırılmasın
+    let taskkill = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into()))
+        .join("System32")
+        .join("taskkill.exe");
+    let _ = komut(&taskkill)
         .args(["/T", "/F", "/PID", &c.id().to_string()])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status();
     let _ = c.kill();
+    let _ = c.wait();
+}
+
+/// Akışı satır satır okuyup kanala gönderir. UTF-8 olmayan baytlar (ör. yerel kod sayfasıyla yazılmış
+/// hata mesajları) okumayı kesmez, yerine "�" konur.
+pub(crate) fn satir_okuyucu<R: Read + Send + 'static>(akis: R) -> mpsc::Receiver<String> {
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut okuyucu = BufReader::new(akis);
+        let mut tampon = Vec::new();
+        loop {
+            tampon.clear();
+            match okuyucu.read_until(b'\n', &mut tampon) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {
+                    let satir = String::from_utf8_lossy(&tampon).trim_end_matches(['\r', '\n']).to_string();
+                    if tx.send(satir).is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
+    rx
+}
+
+/// Akışın tamamını ayrı iş parçacığında okur; sonuç kanaldan gelir (bekleyen torun süreç akışı açık
+/// tutsa bile çağıran taraf süre sınırıyla bekleyebilsin diye).
+fn hepsini_oku<R: Read + Send + 'static>(mut akis: R) -> mpsc::Receiver<String> {
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut b = Vec::new();
+        let _ = akis.read_to_end(&mut b);
+        let _ = tx.send(String::from_utf8_lossy(&b).into_owned());
+    });
+    rx
 }
 
 /// Komutu çalıştırır, çıktısını JSON olarak döner; SURE içinde bitmezse süreç ağacını kapatır.
 pub(crate) fn calistir_json(mut c: Command) -> Result<Value, String> {
-    let mut cocuk = c.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|h| h.to_string())?;
-    let (mut out, mut err) = (cocuk.stdout.take().unwrap(), cocuk.stderr.take().unwrap());
-    let o = std::thread::spawn(move || {
-        let mut s = String::new();
-        let _ = out.read_to_string(&mut s);
-        s
-    });
-    let e = std::thread::spawn(move || {
-        let mut s = String::new();
-        let _ = err.read_to_string(&mut s);
-        s
-    });
-    let bas = Instant::now();
+    let mut cocuk = baslat(c.stdout(Stdio::piped()).stderr(Stdio::piped()))?;
+    let o = hepsini_oku(cocuk.stdout.take().unwrap());
+    let e = hepsini_oku(cocuk.stderr.take().unwrap());
+    let son = Instant::now() + SURE;
     let durum = loop {
         match cocuk.try_wait() {
             Ok(Some(d)) => break d,
-            Ok(None) if bas.elapsed() > SURE => {
+            Ok(None) if Instant::now() > son => {
                 agaci_kapat(&mut cocuk);
                 return Err(t("hata.zaman_asimi"));
             }
             Ok(None) => std::thread::sleep(Duration::from_millis(100)),
-            Err(h) => return Err(h.to_string()),
+            Err(h) => {
+                agaci_kapat(&mut cocuk);
+                return Err(h.to_string());
+            }
         }
     };
-    let (stdout, stderr) = (o.join().unwrap_or_default(), e.join().unwrap_or_default());
+    // Süreç bitti ama akışı miras alan bir torun açık tutuyorsa okuma bitmez: kalan süre kadar bekle,
+    // yetmezse ağacı kapatıp akışları serbest bırak.
+    let bekle = |rx: &mpsc::Receiver<String>, sure: Duration| rx.recv_timeout(sure).ok();
+    let kalan = son.saturating_duration_since(Instant::now()).max(Duration::from_secs(2));
+    let (mut stdout, mut stderr) = (bekle(&o, kalan), bekle(&e, Duration::from_millis(500)));
+    if stdout.is_none() || stderr.is_none() {
+        agaci_kapat(&mut cocuk);
+        stdout = stdout.or_else(|| bekle(&o, Duration::from_secs(2)));
+        stderr = stderr.or_else(|| bekle(&e, Duration::from_secs(2)));
+    }
+    let (stdout, stderr) = (stdout.unwrap_or_default(), stderr.unwrap_or_default());
     if !durum.success() {
         let m = if stderr.trim().is_empty() { stdout } else { stderr };
         let m: String = m.trim().chars().take(200).collect();
@@ -121,16 +172,18 @@ pub fn claude_tarih(metin: &str, simdi: DateTime<Local>) -> Option<DateTime<Loca
             let aylar = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
             let ay = aylar.iter().position(|a| *a == ay.as_str())? as u32 + 1;
             let gun: u32 = gun.as_str().parse().ok()?;
-            let t = yerel(NaiveDate::from_ymd_opt(simdi.year(), ay, gun)?.and_hms_opt(saat, dk, 0)?)?;
-            if t >= simdi - chrono::Duration::days(30) {
-                Some(t)
-            } else {
-                yerel(NaiveDate::from_ymd_opt(simdi.year() + 1, ay, gun)?.and_hms_opt(saat, dk, 0)?)
-            }
+            // geçen, bu ve gelecek yıl adaylarından 30 günden eski olmayan en yakını (1 Ocak'ta "Dec 31" geçen yıldır)
+            [simdi.year() - 1, simdi.year(), simdi.year() + 1]
+                .into_iter()
+                .filter_map(|y| yerel(NaiveDate::from_ymd_opt(y, ay, gun)?.and_hms_opt(saat, dk, 0)?))
+                .filter(|t| *t >= simdi - chrono::Duration::days(30))
+                .min()
         }
         _ => {
-            let t = simdi.with_hour(saat)?.with_minute(dk)?.with_second(0)?.with_nanosecond(0)?;
-            Some(if t >= simdi - chrono::Duration::minutes(5) { t } else { t + chrono::Duration::days(1) })
+            // takvim gününe göre ilerle ki yaz saati geçişinde saat kaymasın
+            let bugun = simdi.date_naive();
+            let t = yerel(bugun.and_hms_opt(saat, dk, 0)?)?;
+            if t >= simdi - chrono::Duration::minutes(5) { Some(t) } else { yerel(bugun.succ_opt()?.and_hms_opt(saat, dk, 0)?) }
         }
     }
 }
@@ -238,7 +291,7 @@ fn codex_limit(r: &Value, ek: Option<String>, v: &mut Vec<Pencere>) {
             _ => Tur::Diger,
         };
         let t = p["resetsAt"].as_i64().and_then(|s| Local.timestamp_opt(s, 0).single());
-        let dk = p["windowDurationMins"].as_u64().map(|d| d as u32);
+        let dk = p["windowDurationMins"].as_u64().and_then(|d| u32::try_from(d).ok()).filter(|d| *d > 0);
         v.push(Pencere::yeni(tur, ek.clone(), p["usedPercent"].as_f64().unwrap_or(0.0), t).uzunluk(dk));
     }
 }
@@ -263,19 +316,13 @@ pub fn codex_coz(r: &Value) -> Sonuc {
 
 fn codex() -> Sonuc {
     let exe = yol(Arac::Codex).ok_or_else(|| tf("hata.bulunamadi", &[("ad", "codex")]))?;
-    let mut c = komut(Path::new("cmd"));
-    c.arg("/c").arg(&exe).arg("app-server");
-    let mut cocuk = c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|h| h.to_string())?;
+    // .cmd dosyasını Rust kendisi güvenli kaçışla (cmd /d /c) çalıştırır: yoldaki & gibi karakterler bölünmez,
+    // kullanıcının cmd AutoRun komutu çalışmaz
+    let mut c = komut(&exe);
+    c.arg("app-server");
+    let mut cocuk = baslat(c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()))?;
     let mut giris = cocuk.stdin.take().unwrap();
-    let cikis = cocuk.stdout.take().unwrap();
-    let (tx, rx) = mpsc::channel::<String>();
-    std::thread::spawn(move || {
-        for satir in BufReader::new(cikis).lines().map_while(Result::ok) {
-            if tx.send(satir).is_err() {
-                break;
-            }
-        }
-    });
+    let rx = satir_okuyucu(cocuk.stdout.take().unwrap());
     let mut gonder = |m: Value| -> Result<(), String> {
         writeln!(giris, "{m}").and_then(|_| giris.flush()).map_err(|h| h.to_string())
     };
@@ -283,8 +330,10 @@ fn codex() -> Sonuc {
         gonder(json!({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "ai-limit", "version": "2"}}}))?;
         let son = Instant::now() + SURE;
         loop {
-            let kalan = son.saturating_duration_since(Instant::now());
-            let satir = rx.recv_timeout(kalan).map_err(|_| tf("hata.yanit_yok", &[("ad", "Codex")]))?;
+            // sürekli bildirim yazan sunucuda da süre dolunca çık
+            let yok = || tf("hata.yanit_yok", &[("ad", "Codex")]);
+            let kalan = son.checked_duration_since(Instant::now()).ok_or_else(yok)?;
+            let satir = rx.recv_timeout(kalan).map_err(|_| yok())?;
             let Ok(d) = serde_json::from_str::<Value>(&satir) else { continue };
             let id = d["id"].as_i64();
             if matches!(id, Some(1) | Some(2)) && !d["error"].is_null() {
@@ -315,6 +364,7 @@ pub fn oku(a: &Ayar) -> Durum {
     let x = var(Arac::Codex).then(|| std::thread::spawn(codex));
     let (gem_ac, dig_ac) = (var(Arac::Gemini), var(Arac::AgyDiger));
     let g = (gem_ac || dig_ac).then(|| std::thread::spawn(agy));
+    let gr = var(Arac::GrokBuild).then(|| std::thread::spawn(crate::grok::oku));
     let bekle = |i: std::thread::JoinHandle<Sonuc>| i.join().unwrap_or_else(|_| Err("okuyucu çöktü".into()));
     let mut araclar = BTreeMap::new();
     if let Some(i) = c {
@@ -323,7 +373,6 @@ pub fn oku(a: &Ayar) -> Durum {
     if let Some(i) = x {
         araclar.insert(Arac::Codex, bekle(i));
     }
-    let gr = var(Arac::GrokBuild).then(|| std::thread::spawn(crate::grok::oku));
     if let Some(i) = g {
         let (gem, dig) = i.join().unwrap_or_else(|_| (Err("okuyucu çöktü".into()), Err("okuyucu çöktü".into())));
         if gem_ac {
@@ -342,6 +391,7 @@ pub fn oku(a: &Ayar) -> Durum {
 #[cfg(test)]
 mod testler {
     use super::*;
+    use chrono::Timelike;
 
     #[test]
     fn claude_satirlari() {
@@ -364,6 +414,19 @@ mod testler {
         let simdi = Local.with_ymd_and_hms(2026, 12, 30, 12, 0, 0).unwrap();
         assert_eq!(claude_tarih("Jan 2, 3pm", simdi).unwrap().year(), 2027);
         assert_eq!(claude_tarih("11am", simdi).unwrap().day(), 31);
+    }
+
+    #[test]
+    fn claude_gecen_yil_ve_sifir_uzunluk() {
+        // 1 Ocak'ta görülen "Dec 31" geçen yılın son günüdür, bir yıl sonrası değil
+        let simdi = Local.with_ymd_and_hms(2027, 1, 1, 0, 1, 0).unwrap();
+        let t = claude_tarih("Dec 31, 11:59pm", simdi).unwrap();
+        assert_eq!((t.year(), t.month(), t.day()), (2026, 12, 31));
+        // uzunluğu sıfır gelen pencere tempo üretmez (sıfıra bölme yok)
+        let r = json!({"rateLimits": {"primary": {"usedPercent": 50, "windowDurationMins": 0, "resetsAt": 1797116761}}});
+        let p = codex_coz(&r).unwrap();
+        assert_eq!(p[0].uzunluk_dk, None);
+        assert_eq!(p[0].tempo(), None);
     }
 
     #[test]

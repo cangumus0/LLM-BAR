@@ -11,6 +11,8 @@ mod dil;
 mod grok;
 #[path = "okuyucu.rs"]
 mod okuyucu;
+#[path = "win.rs"]
+mod win;
 #[path = "veri.rs"]
 mod veri;
 

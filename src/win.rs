@@ -45,3 +45,41 @@ pub fn otomatik_baslat_ayarla(acik: bool) -> std::io::Result<()> {
         }
     }
 }
+
+/// Bütün alt süreçlerin bağlandığı iş nesnesi (job object). Uygulama kapanınca ya da çökünce Windows
+/// tanıtıcıyı kapatır ve `KILL_ON_JOB_CLOSE` sayesinde içindeki bütün süreçler (torunlar dahil) sonlanır;
+/// böylece yarıda kalan CLI sorguları arka planda yetim kalmaz.
+fn is_nesnesi() -> Option<windows_sys::Win32::Foundation::HANDLE> {
+    use std::sync::OnceLock;
+    use windows_sys::Win32::System::JobObjects::{
+        CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject,
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    };
+    static IS: OnceLock<usize> = OnceLock::new();
+    let h = *IS.get_or_init(|| unsafe {
+        let h = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+        if h.is_null() {
+            return 0;
+        }
+        let mut bilgi: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+        bilgi.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        SetInformationJobObject(
+            h,
+            JobObjectExtendedLimitInformation,
+            &bilgi as *const _ as *const _,
+            std::mem::size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+        );
+        h as usize
+    });
+    (h != 0).then_some(h as windows_sys::Win32::Foundation::HANDLE)
+}
+
+/// Başlatılan alt süreci iş nesnesine bağlar (başarısızsa sessizce geçer).
+pub fn ise_bagla(cocuk: &std::process::Child) {
+    use std::os::windows::io::AsRawHandle;
+    if let Some(is) = is_nesnesi() {
+        unsafe {
+            windows_sys::Win32::System::JobObjects::AssignProcessToJobObject(is, cocuk.as_raw_handle() as _);
+        }
+    }
+}
