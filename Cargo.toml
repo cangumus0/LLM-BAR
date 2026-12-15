@@ -1,6 +1,6 @@
 [package]
 name = "ai-limit"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "Windows tray app showing how much of your AI coding tools' usage limits is left"
 license = "MIT"
