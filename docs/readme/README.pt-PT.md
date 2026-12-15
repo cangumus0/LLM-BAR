@@ -14,10 +14,11 @@ Uma pequena aplicação para a área de notificação do Windows que mostra quan
 - **Ícone na área de notificação** com a percentagem restante mais baixa; verde / amarelo / vermelho com os teus próprios limiares.
 - **Cartão** (clique esquerdo ou `Ctrl+Shift+U`): um mosaico por ferramenta com as janelas de 5 horas e semanal, barras, contagens decrescentes de reposição e limites adicionais específicos por modelo (por exemplo, um limite semanal separado para o Fable em planos Claude superiores).
 - **Ritmo**: quantos pontos estás adiantado ou atrasado face à utilização esperada para o tempo decorrido na janela.
+- **Histórico de utilização**: gráfico das percentagens restantes das últimas 24 horas ou 7 dias. As percentagens são guardadas apenas no seu computador, durante 8 dias.
 - **Estado dos serviços**: um aviso no mosaico quando a Claude, a OpenAI ou a Cursor reportam um incidente nas respetivas páginas públicas de estado.
 - **Definições** na mesma janela sem moldura: que limite controla o ícone (5 horas, semanal ou o mais baixo), que janelas o cartão apresenta, limiares de cor com pré-visualização, ferramentas, intervalo de atualização automática, iniciar com o Windows e tecla de atalho.
 - **18 idiomas**, seguindo por predefinição o idioma de apresentação do Windows: Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- **Comando `limit`** para scripts e agentes: `limit` imprime uma tabela, `limit --json` imprime JSON.
+- **Comando `limit`** para scripts e agentes: `limit` imprime uma tabela, `limit --json` imprime JSON. `limit --check 20` termina com o código 10 quando um limite está abaixo de 20% (adicione `--tool claude` para verificar apenas uma ferramenta).
 - Um único executável nativo (Rust, egui). Sem Python, sem WebView, sem necessidade de instalador.
 
 ## Como são lidos os limites

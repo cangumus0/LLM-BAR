@@ -14,10 +14,11 @@ A tiny Windows tray app that shows how much of your AI coding tools' usage limit
 - **Tray icon** showing the lowest remaining percentage; green / yellow / red with your own thresholds.
 - **Card** (left-click or `Ctrl+Shift+U`): one tile per tool with the 5-hour and weekly windows, bars, reset countdowns and model-specific extra limits (e.g. a separate Fable weekly limit on higher Claude plans).
 - **Pace**: how many points ahead or behind the expected usage you are for the time elapsed in the window.
+- **Usage history**: a chart of the remaining percentages for the last 24 hours or 7 days. Percentages are kept only on your computer, for 8 days.
 - **Service status**: a warning on the tile when Claude, OpenAI or Cursor report an incident on their public status pages.
 - **Settings** in the same borderless window: which limit drives the icon (5-hour, weekly or whichever is lower), which windows the card shows, colour thresholds with preview, tools, auto-refresh interval, start with Windows, hotkey.
 - **18 languages**, following the Windows display language by default: Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- **`limit` command** for scripts and agents: `limit` prints a table, `limit --json` prints JSON.
+- **`limit` command** for scripts and agents: `limit` prints a table, `limit --json` prints JSON. `limit --check 20` exits with code 10 when a limit is below 20% (add `--tool claude` to check one tool).
 - A single native executable (Rust, egui). No Python, no WebView, no installer needed.
 
 ## How the limits are read

@@ -14,10 +14,11 @@ Süni intellekt kodlaşdırma alətlərinizin — Claude, Codex, Gemini (agy vas
 - **Trey nişanı** ən aşağı qalıq faizi göstərir; öz təyin etdiyiniz hədlərə görə yaşıl / sarı / qırmızı rəng alır.
 - **Kart** (sol klik və ya `Ctrl+Shift+U`): hər alət üçün 5 saatlıq və həftəlik pəncərələr, zolaqlar, sıfırlanma geri sayımları və modelə xas əlavə limitlərlə (məsələn, yuxarı Claude planlarında ayrıca həftəlik Fable limiti) bir blok.
 - **Temp**: pəncərədə keçən vaxta görə gözlənilən istifadədən neçə faiz bəndi irəlidə və ya geridə olduğunuzu göstərir.
+- **İstifadə tarixçəsi**: son 24 saat və ya 7 gün üçün qalan faizlərin qrafiki. Faizlər yalnız sizin kompüterinizdə, 8 gün saxlanılır.
 - **Xidmət statusu**: Claude, OpenAI və ya Cursor ictimai status səhifələrində nasazlıq bildirdikdə blokda xəbərdarlıq görünür.
 - **Ayarlar** eyni çərçivəsiz pəncərədə: nişanı hansı limitin idarə edəcəyi (5 saatlıq, həftəlik və ya hansı daha azdırsa), kartın hansı pəncərələri göstərəcəyi, ön baxışlı rəng hədləri, alətlər, avtomatik yeniləmə intervalı, Windows ilə başlatma, qısayol düyməsi.
 - **18 dil**, susmaya görə Windows ekran dilini izləyir: Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- Skriptlər və agentlər üçün **`limit` əmri**: `limit` cədvəl, `limit --json` isə JSON çıxarır.
+- Skriptlər və agentlər üçün **`limit` əmri**: `limit` cədvəl, `limit --json` isə JSON çıxarır. `limit --check 20` hər hansı limit 20%-dən aşağı olduqda 10 kodu ilə çıxır (tək aləti yoxlamaq üçün `--tool claude` əlavə edin).
 - Tək nativ icra faylı (Rust, egui). Python, WebView və ya quraşdırıcı tələb olunmur.
 
 ## Limitlər necə oxunur

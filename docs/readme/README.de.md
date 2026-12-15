@@ -14,10 +14,11 @@ Eine schlanke Windows-App für den Infobereich, die zeigt, wie viel von den Nutz
 - **Symbol im Infobereich** mit dem niedrigsten verbleibenden Prozentsatz; grün / gelb / rot mit eigenen Schwellenwerten.
 - **Karte** (Linksklick oder `Ctrl+Shift+U`): eine Kachel pro Tool mit dem 5-Stunden- und Wochenfenster, Balken, Reset-Countdowns und modellspezifischen Zusatzlimits (z. B. ein eigenes wöchentliches Fable-Limit in höheren Claude-Tarifen).
 - **Tempo**: wie viele Prozentpunkte du im Vergleich zur erwarteten Nutzung für die im Zeitfenster verstrichene Zeit voraus oder zurück liegst.
+- **Nutzungsverlauf**: Diagramm der verbleibenden Prozentwerte für die letzten 24 Stunden oder 7 Tage. Die Werte werden nur lokal auf Ihrem Computer für 8 Tage gespeichert.
 - **Dienststatus**: eine Warnung auf der Kachel, wenn Claude, OpenAI oder Cursor auf ihren öffentlichen Statusseiten eine Störung melden.
 - **Einstellungen** im selben rahmenlosen Fenster: welches Limit das Symbol steuert (5 Stunden, Woche oder der niedrigere Wert), welche Fenster die Karte anzeigt, Farbschwellen mit Vorschau, Tools, automatisches Aktualisierungsintervall, Start mit Windows, Tastenkombination.
 - **18 Sprachen**, standardmäßig entsprechend der Windows-Anzeigesprache: Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- **`limit`-Befehl** für Skripte und Agenten: `limit` gibt eine Tabelle aus, `limit --json` gibt JSON aus.
+- **`limit`-Befehl** für Skripte und Agenten: `limit` gibt eine Tabelle aus, `limit --json` gibt JSON aus. `limit --check 20` endet mit Code 10, wenn ein Limit unter 20 % liegt (mit `--tool claude` wird nur ein Tool geprüft).
 - Eine einzige native ausführbare Datei (Rust, egui). Kein Python, kein WebView, kein Installer erforderlich.
 
 ## Wie die Limits ausgelesen werden

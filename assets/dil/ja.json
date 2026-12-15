@@ -92,5 +92,11 @@
   "hata.oturum_yok": "セッションが見つかりません。アプリでログインしてください",
   "hata.oturum_suresi": "セッションの有効期限が切れました。アプリを開いて再ログインしてください",
   "hata.baglanti": "接続エラー: {hata}",
-  "ayar.grok.not": "(grok で読み取り; 先に grok login を実行)"
+  "ayar.grok.not": "(grok で読み取り; 先に grok login を実行)",
+  "baslik.gecmis": "使用履歴",
+  "gecmis.24saat": "24時間",
+  "gecmis.7gun": "7日間",
+  "gecmis.bos": "まだ記録がありません。アプリが上限を読み取るとグラフに記録されます。",
+  "gecmis.oto_kapali": "自動更新がオフです: 手動で更新したときのみグラフに点が追加されます。",
+  "gecmis.not": "残りの割合。このコンピューター内にのみ8日間保存されます。"
 }

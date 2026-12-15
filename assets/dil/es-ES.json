@@ -92,5 +92,11 @@
   "hata.oturum_yok": "No se encontró sesión; inicia sesión en la aplicación",
   "hata.oturum_suresi": "La sesión ha caducado; abre la aplicación e inicia sesión de nuevo",
   "hata.baglanti": "Error de conexión: {hata}",
-  "ayar.grok.not": "(se lee con grok; ejecuta grok login antes)"
+  "ayar.grok.not": "(se lee con grok; ejecuta grok login antes)",
+  "baslik.gecmis": "Historial de uso",
+  "gecmis.24saat": "24 horas",
+  "gecmis.7gun": "7 días",
+  "gecmis.bos": "Aún no hay registros. El gráfico se llena a medida que la aplicación lee los límites.",
+  "gecmis.oto_kapali": "Actualización automática desactivada: solo se añade un punto al gráfico al actualizar manualmente.",
+  "gecmis.not": "Porcentajes restantes. Se guardan solo en este ordenador durante 8 días."
 }

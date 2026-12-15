@@ -14,10 +14,11 @@ Una piccola app per l'area di notifica di Windows che mostra quanto resta dei li
 - **Icona nell'area di notifica** con la percentuale residua più bassa; verde / giallo / rosso in base alle tue soglie.
 - **Scheda** (clic sinistro o `Ctrl+Shift+U`): un riquadro per strumento con le finestre da 5 ore e settimanale, barre, conti alla rovescia per il ripristino e limiti extra specifici per modello (ad esempio un limite settimanale separato per Fable nei piani Claude superiori).
 - **Ritmo**: quanti punti sei avanti o indietro rispetto all'utilizzo atteso per il tempo trascorso nella finestra.
+- **Cronologia di utilizzo**: grafico delle percentuali rimanenti delle ultime 24 ore o 7 giorni. Le percentuali sono conservate solo sul tuo computer per 8 giorni.
 - **Stato dei servizi**: un avviso sul riquadro quando Claude, OpenAI o Cursor segnalano un disservizio sulle rispettive pagine pubbliche di stato.
 - **Impostazioni** nella stessa finestra senza bordi: quale limite controlla l'icona (5 ore, settimanale o il più basso), quali finestre mostra la scheda, soglie di colore con anteprima, strumenti, intervallo di aggiornamento automatico, avvio con Windows, scorciatoia da tastiera.
 - **18 lingue**, che seguono per impostazione predefinita la lingua di visualizzazione di Windows: Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- **Comando `limit`** per script e agenti: `limit` stampa una tabella, `limit --json` stampa JSON.
+- **Comando `limit`** per script e agenti: `limit` stampa una tabella, `limit --json` stampa JSON. `limit --check 20` esce con codice 10 quando un limite è inferiore al 20% (aggiungi `--tool claude` per controllare un solo strumento).
 - Un singolo eseguibile nativo (Rust, egui). Niente Python, niente WebView, nessun programma di installazione richiesto.
 
 ## Come vengono letti i limiti

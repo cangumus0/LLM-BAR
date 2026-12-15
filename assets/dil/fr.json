@@ -92,5 +92,11 @@
   "hata.oturum_yok": "Session introuvable ; connectez-vous dans l'application",
   "hata.oturum_suresi": "Session expirée ; ouvrez l'application et reconnectez-vous",
   "hata.baglanti": "Erreur de connexion : {hata}",
-  "ayar.grok.not": "(lu via grok ; exécutez d'abord grok login)"
+  "ayar.grok.not": "(lu via grok ; exécutez d'abord grok login)",
+  "baslik.gecmis": "Historique d'utilisation",
+  "gecmis.24saat": "24 heures",
+  "gecmis.7gun": "7 jours",
+  "gecmis.bos": "Aucun relevé pour l'instant. Le graphique se remplit à mesure que l'application lit les limites.",
+  "gecmis.oto_kapali": "Actualisation automatique désactivée : un point n'est ajouté au graphique que lors d'une actualisation manuelle.",
+  "gecmis.not": "Pourcentages restants. Conservés uniquement sur cet ordinateur pendant 8 jours."
 }

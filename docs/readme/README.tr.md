@@ -14,10 +14,11 @@ Yapay zekâ kodlama araçlarınızın kullanım limitlerinden ne kadar kaldığ�
 - **Sistem tepsisi simgesi** kalan en düşük yüzdeyi gösterir; kendi eşik değerlerinize göre yeşil / sarı / kırmızı renk alır.
 - **Kart** (sol tık veya `Ctrl+Shift+U`): her araç için 5 saatlik ve haftalık pencereleri, çubukları, sıfırlama geri sayımlarını ve modele özel ek limitleri (ör. üst Claude planlarında ayrı Fable haftalık limiti) gösteren birer kutucuk.
 - **Tempo**: pencere içinde geçen süreye göre beklenen kullanımın kaç puan önünde veya gerisinde olduğunuzu gösterir.
+- **Kullanım geçmişi**: son 24 saat veya 7 gün için kalan yüzdelerin grafiği. Yüzdeler yalnızca bilgisayarınızda, 8 gün saklanır.
 - **Servis durumu**: Claude, OpenAI veya Cursor genel durum sayfalarında bir sorun bildirdiğinde kutucuk üzerinde uyarı gösterir.
 - **Ayarlar** aynı çerçevesiz pencere içinde: simgeyi hangi limitin belirleyeceği (5 saatlik, haftalık veya hangisi daha düşükse), kartta hangi pencerelerin görüneceği, önizlemeli renk eşikleri, araçlar, otomatik yenileme aralığı, Windows ile başlatma, kısayol tuşu.
 - **18 dil**, varsayılan olarak Windows görüntüleme dilini takip eder: Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- Betikler ve ajanlar için **`limit` komutu**: `limit` tablo yazdırır, `limit --json` JSON çıktısı verir.
+- Betikler ve ajanlar için **`limit` komutu**: `limit` tablo yazdırır, `limit --json` JSON çıktısı verir. `limit --check 20` bir limit %20'nin altındaysa 10 koduyla çıkar (tek bir aracı kontrol etmek için `--tool claude` ekleyin).
 - Tek bir yerel çalıştırılabilir dosya (Rust, egui). Python yok, WebView yok, kurulum gerekmez.
 
 ## Limitler nasıl okunur

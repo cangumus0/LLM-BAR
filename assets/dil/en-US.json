@@ -92,5 +92,11 @@
   "hata.oturum_yok": "No session found; sign in to the app",
   "hata.oturum_suresi": "Session expired; open the app and sign in again",
   "hata.baglanti": "Connection error: {hata}",
-  "ayar.grok.not": "(read via grok; run grok login first)"
+  "ayar.grok.not": "(read via grok; run grok login first)",
+  "baslik.gecmis": "Usage history",
+  "gecmis.24saat": "24 hours",
+  "gecmis.7gun": "7 days",
+  "gecmis.bos": "No records yet. The chart fills up as the app reads the limits.",
+  "gecmis.oto_kapali": "Auto-refresh is off: a point is added to the chart only when you refresh manually.",
+  "gecmis.not": "Remaining percentages. Kept only on this computer, for 8 days."
 }

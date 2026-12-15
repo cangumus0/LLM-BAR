@@ -92,5 +92,11 @@
   "hata.oturum_yok": "Sessiya tapılmadı; tətbiqdə daxil ol",
   "hata.oturum_suresi": "Sessiyanın müddəti bitib; tətbiqi açıb yenidən daxil ol",
   "hata.baglanti": "Bağlantı xətası: {hata}",
-  "ayar.grok.not": "(grok əmri ilə oxunur; əvvəlcə grok login)"
+  "ayar.grok.not": "(grok əmri ilə oxunur; əvvəlcə grok login)",
+  "baslik.gecmis": "İstifadə tarixçəsi",
+  "gecmis.24saat": "24 saat",
+  "gecmis.7gun": "7 gün",
+  "gecmis.bos": "Hələ qeyd yoxdur. Tətbiq limitləri oxuduqca qrafik dolacaq.",
+  "gecmis.oto_kapali": "Avtomatik yeniləmə sönülüdür: qrafikə yalnız əl ilə yenilədikdə nöqtə əlavə olunur.",
+  "gecmis.not": "Qalan faizlər. Yalnız bu kompüterdə, 8 gün saxlanılır."
 }

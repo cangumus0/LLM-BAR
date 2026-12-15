@@ -92,5 +92,11 @@
   "hata.oturum_yok": "세션을 찾을 수 없음; 앱에서 로그인하세요",
   "hata.oturum_suresi": "세션이 만료됨; 앱을 열어 다시 로그인하세요",
   "hata.baglanti": "연결 오류: {hata}",
-  "ayar.grok.not": "(grok 명령으로 읽음; 먼저 grok login 실행)"
+  "ayar.grok.not": "(grok 명령으로 읽음; 먼저 grok login 실행)",
+  "baslik.gecmis": "사용 기록",
+  "gecmis.24saat": "24시간",
+  "gecmis.7gun": "7일",
+  "gecmis.bos": "아직 기록이 없습니다. 앱이 한도를 읽어오면 차트가 채워집니다.",
+  "gecmis.oto_kapali": "자동 새로고침이 꺼져 있습니다: 수동으로 새로고침할 때만 차트에 점이 추가됩니다.",
+  "gecmis.not": "남은 백분율. 이 컴퓨터에만 8일간 보관됩니다."
 }

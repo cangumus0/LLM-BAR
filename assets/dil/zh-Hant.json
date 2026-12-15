@@ -92,5 +92,11 @@
   "hata.oturum_yok": "找不到工作階段；請在應用程式中登入",
   "hata.oturum_suresi": "工作階段已過期；請開啟應用程式重新登入",
   "hata.baglanti": "連線錯誤：{hata}",
-  "ayar.grok.not": "(透過 grok 讀取；請先執行 grok login)"
+  "ayar.grok.not": "(透過 grok 讀取；請先執行 grok login)",
+  "baslik.gecmis": "使用紀錄",
+  "gecmis.24saat": "24 小時",
+  "gecmis.7gun": "7 天",
+  "gecmis.bos": "尚無紀錄。應用程式讀取額度後，圖表會逐步填入。",
+  "gecmis.oto_kapali": "自動重新整理已關閉：僅在手動重新整理時才會為圖表新增資料點。",
+  "gecmis.not": "剩餘百分比。僅儲存在這台電腦上，保留 8 天。"
 }

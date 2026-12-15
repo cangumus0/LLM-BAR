@@ -92,5 +92,11 @@
   "hata.oturum_yok": "未找到会话；请在应用中登录",
   "hata.oturum_suresi": "会话已过期；请打开应用重新登录",
   "hata.baglanti": "连接错误：{hata}",
-  "ayar.grok.not": "(通过 grok 读取；请先运行 grok login)"
+  "ayar.grok.not": "(通过 grok 读取；请先运行 grok login)",
+  "baslik.gecmis": "使用历史",
+  "gecmis.24saat": "24 小时",
+  "gecmis.7gun": "7 天",
+  "gecmis.bos": "暂无记录。应用读取限额后图表会自动填充。",
+  "gecmis.oto_kapali": "自动刷新已关闭：仅在手动刷新时才会向图表添加数据点。",
+  "gecmis.not": "剩余百分比。仅保存在本机，保留 8 天。"
 }

@@ -14,10 +14,11 @@ Claude, Codex, Gemini(agy 경유), agy 내 Claude/GPT 할당량, Grok Build 등 
 - **트레이 아이콘**: 가장 적게 남은 잔여 비율을 표시하며, 직접 정한 임계값에 따라 초록 / 노랑 / 빨강으로 표시합니다.
 - **카드**(좌클릭 또는 `Ctrl+Shift+U`): 도구별 타일에 5시간 및 주간 구간, 사용량 바, 초기화 카운트다운, 모델별 추가 한도(예: 상위 Claude 플랜의 별도 Fable 주간 한도)를 표시합니다.
 - **페이스**: 현재 구간의 경과 시간 대비 예상 사용량보다 몇 포인트 앞서거나 뒤처져 있는지 알려줍니다.
+- **사용 기록**: 최근 24시간 또는 7일간의 남은 백분율 차트. 백분율은 내 컴퓨터에만 8일간 보관됩니다.
 - **서비스 상태**: Claude, OpenAI 또는 Cursor의 공식 상태 페이지에 장애가 보고되면 해당 타일에 경고를 표시합니다.
 - **설정**(같은 테두리 없는 창 안): 아이콘 기준 한도(5시간, 주간 또는 더 낮은 값), 카드에 표시할 구간, 미리보기가 포함된 색상 임계값, 도구 선택, 자동 새로고침 간격, Windows 시작 시 실행, 단축키.
 - **18개 언어 지원**(기본적으로 Windows 표시 언어를 따름): Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- **스크립트 및 에이전트용 `limit` 명령**: `limit`는 표 형식으로, `limit --json`은 JSON으로 출력합니다.
+- **스크립트 및 에이전트용 `limit` 명령**: `limit`는 표 형식으로, `limit --json`은 JSON으로 출력합니다. `limit --check 20`은 한도가 20% 미만일 때 종료 코드 10으로 종료합니다(특정 도구만 확인하려면 `--tool claude` 추가).
 - 단일 네이티브 실행 파일(Rust, egui). Python, WebView, 설치 프로그램이 필요 없습니다.
 
 ## 한도를 읽는 방식

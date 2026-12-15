@@ -92,5 +92,11 @@
   "hata.oturum_yok": "Keine Sitzung gefunden; bitte in der App anmelden",
   "hata.oturum_suresi": "Sitzung abgelaufen; App öffnen und erneut anmelden",
   "hata.baglanti": "Verbindungsfehler: {hata}",
-  "ayar.grok.not": "(über grok gelesen; zuerst grok login ausführen)"
+  "ayar.grok.not": "(über grok gelesen; zuerst grok login ausführen)",
+  "baslik.gecmis": "Nutzungsverlauf",
+  "gecmis.24saat": "24 Std.",
+  "gecmis.7gun": "7 Tage",
+  "gecmis.bos": "Noch keine Einträge. Das Diagramm füllt sich, sobald die App Limits abruft.",
+  "gecmis.oto_kapali": "Automatische Aktualisierung ist aus: Punkte werden nur bei manueller Aktualisierung hinzugefügt.",
+  "gecmis.not": "Verbleibende Prozentwerte. Werden nur auf diesem Computer für 8 Tage gespeichert."
 }

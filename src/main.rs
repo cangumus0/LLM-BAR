@@ -3,12 +3,14 @@
 //!     ai-limit.exe            simge + kart
 //!     ai-limit.exe --kart     açılışta kartı göster
 //!     ai-limit.exe --ayarlar  açılışta ayarları göster
+//!     ai-limit.exe --gecmis   açılışta kullanım geçmişini göster
 //! Komut satırı için ayrı konsol programı: limit.exe (src/cli.rs).
 #![windows_subsystem = "windows"]
 
 mod arayuz;
 mod ayar;
 mod dil;
+mod gecmis;
 mod grok;
 mod logo;
 mod okuyucu;
@@ -25,6 +27,8 @@ fn main() {
     }
     let baslangic = if args.iter().any(|a| a == "--ayarlar") {
         Some("ayarlar")
+    } else if args.iter().any(|a| a == "--gecmis") {
+        Some("gecmis")
     } else if args.iter().any(|a| a == "--kart") {
         Some("kart")
     } else {

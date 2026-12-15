@@ -14,10 +14,11 @@ Une petite application Windows dans la zone de notification qui affiche ce qu'il
 - **Icône dans la zone de notification** affichant le pourcentage restant le plus bas ; vert / jaune / rouge selon vos propres seuils.
 - **Carte** (clic gauche ou `Ctrl+Shift+U`) : une tuile par outil avec les fenêtres de 5 heures et hebdomadaire, des barres, les comptes à rebours de réinitialisation et les limites supplémentaires propres à certains modèles (par exemple une limite hebdomadaire Fable distincte sur les forfaits Claude supérieurs).
 - **Rythme** : indique de combien de points vous êtes en avance ou en retard par rapport à la consommation attendue pour le temps écoulé dans la fenêtre.
+- **Historique d'utilisation** : graphique des pourcentages restants des dernières 24 heures ou 7 jours. Les pourcentages sont conservés uniquement sur votre ordinateur pendant 8 jours.
 - **État des services** : un avertissement sur la tuile lorsque Claude, OpenAI ou Cursor signalent un incident sur leur page de statut publique.
 - **Paramètres** dans la même fenêtre sans bordure : quelle limite pilote l'icône (5 heures, hebdomadaire ou la plus basse des deux), quelles fenêtres la carte affiche, seuils de couleur avec aperçu, outils, intervalle d'actualisation automatique, démarrage avec Windows, raccourci clavier.
 - **18 langues**, suivant par défaut la langue d'affichage de Windows : Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- **Commande `limit`** pour les scripts et les agents : `limit` affiche un tableau, `limit --json` affiche du JSON.
+- **Commande `limit`** pour les scripts et les agents : `limit` affiche un tableau, `limit --json` affiche du JSON. `limit --check 20` quitte avec le code 10 lorsqu'une limite est inférieure à 20 % (ajoutez `--tool claude` pour vérifier un seul outil).
 - Un seul exécutable natif (Rust, egui). Pas de Python, pas de WebView, pas d'installateur nécessaire.
 
 ## Comment les limites sont lues

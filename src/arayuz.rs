@@ -1,6 +1,7 @@
 //! Simge, sağ tık menüsü ve tek bir kenarlıksız pencere (kart ve sekmeli ayarlar aynı pencerede).
 use crate::ayar::{Ayar, Goster, Oncelik, ARALIKLAR};
 use crate::dil::{self, t, tf, yuzde};
+use crate::gecmis::{self, Gecmis, Kesit};
 use crate::logo::Logo;
 use crate::veri::{self, Arac, Durum, Pencere};
 use crate::{okuyucu, servis, simge, win};
@@ -36,6 +37,13 @@ const KIRMIZI: Color32 = Color32::from_rgb(207, 34, 46);
 const G: f32 = 356.0; // pencere genişliği (nokta)
 const PAD: i8 = 14;
 const KENAR_BOSLUK: f32 = 12.0; // pencere ile ekran kenarı arası
+/// Geçmiş grafiğindeki çizgiler; kalan yüzdenin yeşil/sarı/kırmızısıyla karışmasın.
+const SERI_RENK: [Color32; 4] = [
+    Color32::from_rgb(88, 166, 255),
+    Color32::from_rgb(192, 132, 252),
+    Color32::from_rgb(240, 136, 62),
+    Color32::from_rgb(86, 212, 221),
+];
 const SERVIS_ARALIK: Duration = Duration::from_secs(300);
 
 fn renk(kalan: Option<u8>, a: &Ayar) -> Color32 {
@@ -66,6 +74,7 @@ enum Olay {
 enum Gorunum {
     Kart,
     Ayarlar,
+    Gecmis,
 }
 
 #[derive(PartialEq, Clone, Copy)]
@@ -98,6 +107,9 @@ pub struct Uygulama {
     /// Genel sekmesindeki dil listesi açık mı
     dil_listesi: bool,
     durum: Option<Durum>,
+    gecmis: Arc<Mutex<Gecmis>>,
+    /// Geçmiş grafiğinin kapsadığı süre (saat)
+    gecmis_saat: i64,
     sorunlar: Arc<Mutex<BTreeMap<Arac, String>>>,
     servis_tx: mpsc::Sender<()>,
     yenileniyor: bool,
@@ -133,6 +145,7 @@ pub fn calistir(baslangic: Option<&str>) {
     let baslangic = match baslangic {
         Some("kart") => Some(Gorunum::Kart),
         Some("ayarlar") => Some(Gorunum::Ayarlar),
+        Some("gecmis") => Some(Gorunum::Gecmis),
         _ => None,
     };
     let secenekler = eframe::NativeOptions {
@@ -198,7 +211,7 @@ fn yazi_tipleri(ctx: &egui::Context, dil: &str, cjk: bool) {
     ctx.set_fonts(f);
 }
 
-fn isci(paylasilan: Arc<Mutex<Ayar>>, rx: mpsc::Receiver<u64>, tx: mpsc::Sender<(u64, Durum)>, ctx: egui::Context) {
+fn isci(paylasilan: Arc<Mutex<Ayar>>, gecmis: Arc<Mutex<Gecmis>>, rx: mpsc::Receiver<u64>, tx: mpsc::Sender<(u64, Durum)>, ctx: egui::Context) {
     let mut son: Option<Instant> = None;
     let mut istenen = 0u64;
     loop {
@@ -219,6 +232,12 @@ fn isci(paylasilan: Arc<Mutex<Ayar>>, rx: mpsc::Receiver<u64>, tx: mpsc::Sender<
             }
             let d = okuyucu::oku(&a);
             son = Some(Instant::now());
+            let kopya = {
+                let mut g = gecmis.lock().unwrap();
+                g.ekle(&d);
+                g.clone()
+            };
+            let _ = kopya.kaydet(); // yazılamazsa geçmiş yalnız bu oturumda kalır
             if tx.send((istenen, d)).is_err() {
                 return;
             }
@@ -347,9 +366,10 @@ impl Uygulama {
         let (is_tx, is_rx) = mpsc::channel();
         let (sonuc_tx, sonuc_rx) = mpsc::channel();
         let (servis_tx, servis_rx) = mpsc::channel();
+        let gecmis = Arc::new(Mutex::new(Gecmis::yukle()));
         {
-            let (p, c) = (paylasilan.clone(), ctx.clone());
-            std::thread::spawn(move || isci(p, is_rx, sonuc_tx, c));
+            let (p, g, c) = (paylasilan.clone(), gecmis.clone(), ctx.clone());
+            std::thread::spawn(move || isci(p, g, is_rx, sonuc_tx, c));
             let (p, s, c) = (paylasilan.clone(), sorunlar.clone(), ctx.clone());
             std::thread::spawn(move || servis_iscisi(p, s, servis_rx, c));
         }
@@ -366,6 +386,8 @@ impl Uygulama {
             sekme: Sekme::Genel,
             dil_listesi: false,
             durum: None,
+            gecmis,
+            gecmis_saat: 24,
             sorunlar,
             servis_tx,
             yenileniyor: true,
@@ -517,6 +539,10 @@ impl Uygulama {
         match gorunum {
             Gorunum::Ayarlar => self.ayarlari_ac(),
             Gorunum::Kart => self.karta_don(),
+            Gorunum::Gecmis => {
+                self.karta_don();
+                self.gorunum = Gorunum::Gecmis;
+            }
         }
         self.gorunur = true;
         self.odak_alindi = false;
@@ -668,6 +694,82 @@ fn ikon_tus(ui: &mut egui::Ui, yazi: &str, boyut: f32) -> Response {
     resp.on_hover_cursor(CursorIcon::PointingHand)
 }
 
+/// Başlıktaki geçmiş düğmesi: küçük çizgi grafik işareti.
+fn gecmis_tusu(ui: &mut egui::Ui) -> Response {
+    let r = ikon_tus(ui, "", 12.0);
+    let renk_ = if r.hovered() { YAZI } else { SOLUK };
+    let m = r.rect.center();
+    let n = [(-6.0, 3.5), (-2.0, -1.0), (1.5, 2.0), (6.0, -4.0)].map(|(x, y)| m + Vec2::new(x, y));
+    ui.painter().line(n.to_vec(), Stroke::new(1.5, renk_));
+    r
+}
+
+/// Kalan yüzdenin zamana göre çizgisi; üstte adlar ve değerler (fare grafikteyse o andaki değerler).
+/// Zaman her dilde soldan sağa akar.
+fn grafik(ui: &mut egui::Ui, seriler: &[(String, Color32, &[Kesit])], bas: i64, son: i64) {
+    let w = ui.available_width();
+    let (ust, _) = ui.allocate_exact_size(Vec2::new(w, 16.0), Sense::hover());
+    ui.add_space(6.0);
+    let (alan, resp) = ui.allocate_exact_size(Vec2::new(w, 64.0), Sense::hover());
+    let (alt, _) = ui.allocate_exact_size(Vec2::new(w, 15.0), Sense::hover());
+    let x = |z: i64| alan.left() + (z - bas) as f32 / (son - bas) as f32 * alan.width();
+    let y = |k: u8| alan.bottom() - k as f32 / 100.0 * alan.height();
+    let p = ui.painter();
+    for k in [0u8, 50, 100] {
+        p.hline(alan.x_range(), y(k), Stroke::new(1.0, BOS));
+    }
+    let c = p.with_clip_rect(alan.expand(2.5));
+    for (_, renk_, kesitler) in seriler {
+        for (i, k) in kesitler.iter().enumerate() {
+            c.line_segment([egui::pos2(x(k.bas), y(k.kalan)), egui::pos2(x(k.son), y(k.kalan))], Stroke::new(1.8, *renk_));
+            let Some(s) = kesitler.get(i + 1) else {
+                c.circle_filled(egui::pos2(x(k.son), y(k.kalan)), 2.2, *renk_);
+                continue;
+            };
+            let uclar = [egui::pos2(x(k.son), y(k.kalan)), egui::pos2(x(s.bas), y(s.kalan))];
+            if s.bas - k.son <= gecmis::BOSLUK_SN {
+                c.line_segment(uclar, Stroke::new(1.8, *renk_));
+            } else {
+                // arada okuma yok: değer bilinmiyor, yalnız soluk kesik çizgiyle bağla
+                c.extend(egui::Shape::dashed_line(&uclar, Stroke::new(1.0, renk_.gamma_multiply(0.45)), 3.0, 3.0));
+                c.circle_filled(uclar[0], 1.6, *renk_);
+                c.circle_filled(uclar[1], 1.6, *renk_);
+            }
+        }
+    }
+    let bicim = |z: i64| {
+        let b = if son - bas > 2 * 86400 { "%d.%m" } else { "%H:%M" };
+        chrono::DateTime::from_timestamp(z, 0).map_or(String::new(), |d| d.with_timezone(&chrono::Local).format(b).to_string())
+    };
+    // fare altındaki an; saati eksen yazılarının yerine geçer
+    let an = resp.hover_pos().map(|f| bas + ((f.x - alan.left()) / alan.width() * (son - bas) as f32) as i64);
+    if let Some(z) = an {
+        p.vline(x(z), alan.y_range(), Stroke::new(1.0, SOLUK));
+        let yazi = chrono::DateTime::from_timestamp(z, 0)
+            .map_or(String::new(), |d| d.with_timezone(&chrono::Local).format("%d.%m %H:%M").to_string());
+        let yer = egui::pos2(x(z).clamp(alan.left() + 32.0, alan.right() - 32.0), alt.center().y + 1.0);
+        p.text(yer, Align2::CENTER_CENTER, yazi, normal(9.5), YAZI);
+    } else {
+        for (z, h) in [(bas, Align2::LEFT_CENTER), ((bas + son) / 2, Align2::CENTER_CENTER), (son, Align2::RIGHT_CENTER)] {
+            p.text(egui::pos2(x(z), alt.center().y + 1.0), h, bicim(z), normal(9.5), SOLUK);
+        }
+    }
+    let mut bx = if rtl() { ust.right() } else { ust.left() };
+    for (ad, renk_, kesitler) in seriler {
+        let d = match an {
+            Some(z) => gecmis::deger(kesitler, z),
+            None => kesitler.last().map(|k| k.kalan),
+        };
+        let yonlu = if rtl() { -1.0 } else { 1.0 };
+        let h = if rtl() { Align2::RIGHT_CENTER } else { Align2::LEFT_CENTER };
+        p.circle_filled(egui::pos2(bx + yonlu * 4.0, ust.center().y), 3.0, *renk_);
+        let r = p.text(egui::pos2(bx + yonlu * 11.0, ust.center().y), h, ad, normal(10.7), ETIKET);
+        let bx2 = if rtl() { r.left() - 5.0 } else { r.right() + 5.0 };
+        let r = p.text(egui::pos2(bx2, ust.center().y), h, d.map_or("—".into(), yuzde), kalin(10.7), YAZI);
+        bx = if rtl() { r.left() - 12.0 } else { r.right() + 12.0 };
+    }
+}
+
 fn dugme(ui: &mut egui::Ui, yazi: &str, dolgu: Color32, ustunde: Color32, yazi_rengi: Color32, font: FontId) -> Response {
     let galeri = ui.painter().layout_no_wrap(yazi.to_string(), font, yazi_rengi);
     let (r, resp) = ui.allocate_exact_size(galeri.size() + Vec2::new(30.0, 12.0), Sense::click());
@@ -695,7 +797,9 @@ fn cubuk(ui: &mut egui::Ui, kalan: u8, r: Color32) {
 fn secmeli<T: PartialEq + Copy>(ui: &mut egui::Ui, deger: &mut T, secenekler: &[(T, String)], etkin: bool) {
     Frame::new().fill(KENAR).corner_radius(8).inner_margin(Margin::same(2)).show(ui, |ui| {
         let yon = if rtl() { Layout::right_to_left(Align::Center) } else { Layout::left_to_right(Align::Center) };
-        ui.with_layout(yon.with_main_wrap(true), |ui| {
+        // yükseklik tek satırdan başlar; with_layout bütün boş yüksekliği kaplıyordu
+        let boyut = Vec2::new(ui.available_width(), ui.spacing().interact_size.y);
+        ui.allocate_ui_with_layout(boyut, yon.with_main_wrap(true), |ui| {
             ui.spacing_mut().item_spacing = Vec2::new(2.0, 2.0);
             for (d, yazi) in secenekler {
                 let sec = *deger == *d;
@@ -875,11 +979,12 @@ impl Uygulama {
         let mut eylem = None;
         yatay(ui, |ui| {
             ui.set_height(26.0);
-            if self.gorunum == Gorunum::Ayarlar {
+            if self.gorunum != Gorunum::Kart {
                 if ikon_tus(ui, if rtl() { "→" } else { "←" }, 14.0).clicked() {
                     eylem = Some("geri");
                 }
-                ui.label(RichText::new(t("baslik.ayarlar")).font(kalin(14.7)).color(YAZI));
+                let ad = if self.gorunum == Gorunum::Ayarlar { t("baslik.ayarlar") } else { t("baslik.gecmis") };
+                ui.label(RichText::new(ad).font(kalin(14.7)).color(YAZI));
             } else {
                 ui.add_space(2.0);
                 ui.label(RichText::new(t("baslik.kart")).font(kalin(14.7)).color(YAZI));
@@ -898,6 +1003,9 @@ impl Uygulama {
                     if ikon_tus(ui, "⚙", 14.0).on_hover_text(t("tus.ayarlar")).clicked() {
                         eylem = Some("ayarlar");
                     }
+                    if gecmis_tusu(ui).on_hover_text(t("baslik.gecmis")).clicked() {
+                        eylem = Some("gecmis");
+                    }
                 }
             });
         });
@@ -906,6 +1014,7 @@ impl Uygulama {
             Some("kapat") => self.gizle(ctx),
             Some("yenile") => self.yenile(),
             Some("ayarlar") => self.ayarlari_ac(),
+            Some("gecmis") => self.gorunum = Gorunum::Gecmis,
             _ => {}
         }
     }
@@ -1026,6 +1135,54 @@ impl Uygulama {
             a.oto = !a.oto;
             self.ayari_uygula(a);
         }
+    }
+
+    fn gecmis_gorunumu(&mut self, ui: &mut egui::Ui, azami: f32) {
+        ui.add_space(10.0);
+        let s = [(24i64, t("gecmis.24saat")), (168, t("gecmis.7gun"))];
+        secmeli(ui, &mut self.gecmis_saat, &s, true);
+        ui.add_space(10.0);
+        let son = chrono::Local::now().timestamp();
+        let bas = son - self.gecmis_saat * 3600;
+        let g = self.gecmis.lock().unwrap().clone();
+        let mut cizilen = 0;
+        egui::ScrollArea::vertical().max_height(azami).auto_shrink([false, true]).show(ui, |ui| {
+            for arac in Arac::HEPSI.into_iter().filter(|x| x.secili(&self.ayar)) {
+                let (pencereler, kayit) = g.arac(arac);
+                // karttaki satırların aynısı, aynı sırayla
+                let seriler: Vec<(String, Color32, &[Kesit])> = veri::gorunen(&pencereler, &self.ayar)
+                    .into_iter()
+                    .filter_map(|p| pencereler.iter().position(|x| std::ptr::eq(x, p)).map(|i| (p.etiket(), kayit[i])))
+                    .filter(|(_, k)| k.kesitler.last().is_some_and(|x| x.son >= bas))
+                    .zip(SERI_RENK)
+                    .map(|((ad, k), r)| (ad, r, k.kesitler.as_slice()))
+                    .collect();
+                if seriler.is_empty() {
+                    continue;
+                }
+                cizilen += 1;
+                Frame::new().fill(KART).stroke(Stroke::new(1.0, KENAR)).corner_radius(10).inner_margin(Margin::symmetric(14, 10)).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    yatay(ui, |ui| {
+                        logolari_ciz(ui, &self.logo_kimlikleri(arac), 15.0);
+                        ui.add_space(2.0);
+                        ui.label(RichText::new(arac.ad()).font(kalin(13.3)).color(YAZI));
+                    });
+                    ui.add_space(4.0);
+                    grafik(ui, &seriler, bas, son);
+                });
+                ui.add_space(8.0);
+            }
+            if cizilen == 0 {
+                sarili(ui, &t("gecmis.bos"), normal(12.0), SOLUK);
+                ui.add_space(8.0);
+            }
+        });
+        if !self.ayar.oto {
+            sarili(ui, &t("gecmis.oto_kapali"), normal(10.7), SARI);
+            ui.add_space(3.0);
+        }
+        sarili(ui, &t("gecmis.not"), normal(10.7), SOLUK);
     }
 
     fn onizleme_dokulari(&mut self, ctx: &egui::Context) -> Vec<egui::TextureHandle> {
@@ -1383,7 +1540,7 @@ impl eframe::App for Uygulama {
         }
         // kısayol beklenirken Esc yalnız beklemeyi iptal eder (ayarlar sekmesinde işlenir)
         if !self.tus_yakala && ctx.input(|i| i.key_pressed(Key::Escape)) {
-            if self.gorunum == Gorunum::Ayarlar { self.karta_don() } else { self.gizle(&ctx) }
+            if self.gorunum != Gorunum::Kart { self.karta_don() } else { self.gizle(&ctx) }
         }
         self.yazilari_uygula(&ctx);
 
@@ -1401,6 +1558,7 @@ impl eframe::App for Uygulama {
                     self.baslik(ui, &ctx);
                     match self.gorunum {
                         Gorunum::Kart => self.kart(ui),
+                        Gorunum::Gecmis => self.gecmis_gorunumu(ui, azami - 110.0),
                         // başlık, sekmeler ve alttaki düğmeler için yer bırak
                         Gorunum::Ayarlar => self.ayarlar(ui, &ctx, azami - 150.0),
                     }

@@ -14,10 +14,11 @@ Una pequeña aplicación para la bandeja del sistema de Windows que muestra cuá
 - **Icono en la bandeja** con el porcentaje restante más bajo; verde / amarillo / rojo según tus propios umbrales.
 - **Tarjeta** (clic izquierdo o `Ctrl+Shift+U`): un recuadro por herramienta con las ventanas de 5 horas y semanal, barras, cuentas atrás de reinicio y límites adicionales específicos por modelo (p. ej., un límite semanal independiente de Fable en planes superiores de Claude).
 - **Ritmo**: cuántos puntos vas por delante o por detrás del uso esperado según el tiempo transcurrido en la ventana.
+- **Historial de uso**: gráfico de los porcentajes restantes de las últimas 24 horas o 7 días. Los porcentajes se guardan solo en tu ordenador durante 8 días.
 - **Estado del servicio**: un aviso en el recuadro cuando Claude, OpenAI o Cursor informan de una incidencia en sus páginas públicas de estado.
 - **Ajustes** en la misma ventana sin bordes: qué límite controla el icono (5 horas, semanal o el que sea menor), qué ventanas muestra la tarjeta, umbrales de color con vista previa, herramientas, intervalo de actualización automática, iniciar con Windows y atajo de teclado.
 - **18 idiomas**, siguiendo el idioma de pantalla de Windows de forma predeterminada: Türkçe, English (US/UK/Australia), Español (España/Latinoamérica), Português (Brasil/Portugal), Deutsch, Français, Italiano, Русский, Azərbaycanca, العربية, 日本語, 한국어, 简体中文, 繁體中文.
-- **Comando `limit`** para scripts y agentes: `limit` imprime una tabla y `limit --json` devuelve JSON.
+- **Comando `limit`** para scripts y agentes: `limit` imprime una tabla y `limit --json` devuelve JSON. `limit --check 20` termina con el código 10 si algún límite está por debajo del 20 % (añade `--tool claude` para comprobar una sola herramienta).
 - Un único ejecutable nativo (Rust, egui). Sin Python, sin WebView y sin instalador.
 
 ## Cómo se leen los límites

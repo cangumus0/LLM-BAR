@@ -92,5 +92,11 @@
   "hata.oturum_yok": "Oturum bulunamadı; uygulamada giriş yap",
   "hata.oturum_suresi": "Oturumun süresi dolmuş; uygulamayı açıp yeniden giriş yap",
   "hata.baglanti": "Bağlantı hatası: {hata}",
-  "ayar.grok.not": "(grok komutuyla okunur; önce grok login)"
+  "ayar.grok.not": "(grok komutuyla okunur; önce grok login)",
+  "baslik.gecmis": "Kullanım geçmişi",
+  "gecmis.24saat": "24 saat",
+  "gecmis.7gun": "7 gün",
+  "gecmis.bos": "Henüz kayıt yok. Uygulama limitleri okudukça grafik dolar.",
+  "gecmis.oto_kapali": "Otomatik yenileme kapalı: grafiğe yalnız elle yenilediğinizde nokta eklenir.",
+  "gecmis.not": "Kalan yüzdeler. Yalnız bu bilgisayarda, 8 gün saklanır."
 }
